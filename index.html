@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RSAK Gaming</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <meta name="description" content="RSAK Gaming: daily gaming news, comparisons, map breakdowns, debates and countdowns on YouTube, Instagram, TikTok and Facebook.">
 <meta property="og:title" content="RSAK Gaming">
 <meta property="og:description" content="Daily gaming news, comparisons, map breakdowns and debates. Follow everywhere.">
@@ -22,8 +23,9 @@
     --gut: clamp(16px, 4vw, 56px); --max: 1320px;
   }
   * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { background: var(--void); color: var(--bone); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body { background: var(--void); color: var(--bone); font: 400 17px/1.6 var(--body); overflow-x: clip; }
+  main { overflow-x: clip; }
   img, video { display: block; max-width: 100%; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
@@ -66,6 +68,8 @@
     filter: saturate(1.35) contrast(1.08) drop-shadow(0 18px 40px rgba(255, 92, 168, .25));
     animation: slam .9s cubic-bezier(.2, .9, .2, 1) both, pan 22s 1s ease-in-out infinite alternate; }
   @keyframes pan { to { background-position: 100% 50%; } }
+  .mark { max-width: 100%; }
+  @media (max-width: 760px) { .mark { font-size: 16.2vw; } .mark span:last-child { padding-left: .3em; } }
   .mark span:last-child { padding-left: .55em; }
   .hero-row { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: end; margin-top: clamp(22px, 4vw, 44px); }
   .lede { font-size: clamp(19px, 2.1vw, 24px); line-height: 1.45; max-width: 34ch; }
@@ -108,6 +112,61 @@
     font-size: 20px; cursor: pointer; }
   .rail-nav button:hover { border-color: var(--fire); color: var(--fire); }
 
+  /* hot topics */
+  .topics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .topic { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--deck);
+    border: 1px solid var(--line); text-decoration: none; transition: border-color .25s, transform .2s; }
+  .topic:hover { border-color: var(--cyan); transform: translateY(-3px); }
+  .topic .pic { aspect-ratio: 16 / 9; background: #151a33 center / cover no-repeat; }
+  .topic .body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .topic .game { align-self: flex-start; font: 700 12px var(--body); padding: 4px 10px; border-radius: 999px; background: rgba(0, 240, 255, .12); color: var(--cyan); }
+  .topic .game.gta { background: rgba(255, 92, 168, .15); color: var(--ember); }
+  .topic h3 { font: 700 17px/1.35 var(--body); }
+  .topic small { color: var(--dim); font-size: 13px; margin-top: auto; }
+  .topic:first-child { grid-column: span 2; flex-direction: row; }
+  .topic:first-child .pic { aspect-ratio: auto; flex: 1.3; min-height: 260px; }
+  .topic:first-child .body { flex: 1; justify-content: center; padding: 26px; }
+  .topic:first-child h3 { font: 700 clamp(20px, 2.2vw, 28px)/1.2 var(--display); letter-spacing: -.02em; }
+  @media (max-width: 900px) { .topics { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .topics { grid-template-columns: 1fr; } .topic:first-child { grid-column: auto; flex-direction: column; }
+    .topic:first-child .pic { aspect-ratio: 16 / 9; min-height: 0; } }
+
+  /* coming soon: a live countdown per game */
+  .rels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .rel { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--deck);
+    border: 1px solid var(--line); text-decoration: none; color: inherit; transition: border-color .25s, transform .2s; }
+  .rel:hover { border-color: var(--fire); transform: translateY(-3px); }
+  .rel .pic { aspect-ratio: 460 / 215; background: linear-gradient(135deg, #1b1f45, #2a1235) center / cover no-repeat; position: relative; }
+  .rel .pic span { position: absolute; inset: auto 12px 10px; font: 700 15px/1.2 var(--display); color: var(--bone); text-shadow: 0 2px 10px #000; }
+  .rel .pic.has span { display: none; }
+  .rel .pic:not(.has) + .body h3 { display: none; }
+  .rel .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .rel h3 { font: 700 16px/1.3 var(--body); }
+  .rel .rplat { color: var(--dim); font-size: 13px; }
+  .rclock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: auto; }
+  .rclock div { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 8px 0 6px; text-align: center; }
+  .rclock b { display: block; font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .rclock small { color: var(--dim); font-size: 11px; }
+  .rel.gta .rclock b { color: var(--ember); }
+  .rel .when { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 13px; }
+  .rel .when a { color: var(--dim); }
+  .rel .state { font: 800 22px var(--display); padding: 10px 0 4px; margin-top: auto; }
+  .rel.out .state { color: var(--ok, #3ee07a); }
+  .rel.tba .state { color: var(--dim); }
+  @media (max-width: 1100px) { .rels { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 800px) { .rels { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .rels { grid-template-columns: 1fr; } }
+
+  /* partnership dialog */
+  dialog.mail { margin: auto; border: 1px solid var(--line); border-radius: 24px; background: var(--deck); color: var(--bone); padding: 28px;
+    width: min(440px, 100% - 32px); }
+  dialog.mail::backdrop { background: rgba(5, 6, 12, .7); backdrop-filter: blur(6px); }
+  dialog.mail h3 { font: 700 22px var(--display); letter-spacing: -.02em; }
+  dialog.mail p { color: var(--dim); margin: 8px 0 20px; }
+  dialog.mail .opts { display: grid; gap: 10px; }
+  dialog.mail .opts .btn { justify-content: center; }
+  dialog.mail .x { position: absolute; top: 14px; right: 16px; background: none; border: 0; color: var(--dim); font-size: 24px; cursor: pointer; }
+
   /* scoreboard */
   .score { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
     background: linear-gradient(180deg, rgba(13, 16, 32, .9), rgba(5, 6, 12, .9)); }
@@ -138,7 +197,7 @@
   @media (max-width: 520px) { .t3, .t4 { grid-column: span 2; } }
 
   /* platforms */
-  .plats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .plats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
   .plat { position: relative; display: flex; flex-direction: column; gap: 46px; padding: 24px; border-radius: 22px; text-decoration: none;
     border: 1px solid var(--line); background: var(--deck); overflow: hidden; transition: border-color .25s, transform .2s; }
   .plat::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 220px; height: 220px; border-radius: 50%;
@@ -161,6 +220,32 @@
   .partner li svg { flex: none; width: 22px; height: 22px; color: var(--fire); margin-top: 3px; }
   @media (max-width: 860px) { .partner { grid-template-columns: 1fr; } }
 
+  /* v3: a 3D loot layer floats behind every section */
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  main, footer, .ticker { position: relative; z-index: 1; }
+  .hero { cursor: default; }
+  .hero.hot { cursor: pointer; }
+  .tilt { transform-style: preserve-3d; will-change: transform; transition: transform .25s ease, border-color .25s; }
+  .tilt > * { transform: translateZ(28px); }
+  .rail { perspective: 1200px; }
+  .post { transition: transform .2s ease-out; }
+  .hint { position: relative; margin-top: 14px; font-size: 14px; color: var(--dim); }
+
+  /* v4: cards fly in in 3D the first time they scroll into view */
+  .r3d { opacity: 0; transform: perspective(900px) rotateX(48deg) translateY(70px) scale(.94); transform-origin: 50% 100%;
+    transition: opacity .7s ease, transform .9s cubic-bezier(.2, .9, .2, 1); transition-delay: var(--d, 0s); }
+  .r3d.in { opacity: 1; transform: none; }
+  .topic .pic { position: relative; overflow: hidden; }
+  .topic .pic::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%) #151a33;
+    background-size: 220% 100%; animation: shimmer 1.2s linear infinite; transition: opacity .4s; }
+  .topic .pic.loaded::after { opacity: 0; animation: none; }
+  @keyframes shimmer { to { background-position: -120% 0; } }
+  .updated { color: var(--dim); font-size: 14px; }
+  /* the falling finale */
+  .fall { position: relative; z-index: 1; min-height: 150vh; display: flex; align-items: flex-end; padding-bottom: 12vh; }
+  .fall h2 { max-width: 14ch; }
+  .fall .cta-row { margin-top: 22px; }
   footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--dim); font-size: 15px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 28px; justify-content: space-between; }
   footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
@@ -175,13 +260,15 @@
     html { scroll-behavior: auto; }
   }
 </style>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="/"><img src="assets/logo.jpg" alt="">RSAK Gaming</a>
     <nav aria-label="Sections">
-      <a href="#highlights">Highlights</a><a href="#formats">What we post</a><a href="#follow">Follow</a><a href="#partners">Work with us</a>
+      <a href="#highlights">Highlights</a><a href="#topics">Hot topics</a><a href="#formats">What we post</a><a href="#follow">Follow</a><a href="#partners">Work with us</a>
     </nav>
     <a class="btn btn-fire" href="/links">Follow us</a>
   </div>
@@ -199,6 +286,7 @@
             <a class="btn btn-fire" href="#highlights">Watch the latest posts</a>
             <a class="btn btn-ghost" href="/links">All our channels</a>
           </div>
+          <p class="hint" id="hint" hidden>Tip: tap the floating loot.</p>
         </div>
         <div class="clock" id="clock">
           <small>Grand Theft Auto VI</small>
@@ -221,6 +309,26 @@
         <div class="rail-nav"><button type="button" id="prev" aria-label="Scroll back">‹</button><button type="button" id="next" aria-label="Scroll forward">›</button></div>
       </div>
       <div class="rail" id="rail" tabindex="0" aria-label="Latest posts"></div>
+    </div>
+  </section>
+
+  <section id="releases" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div><h2>Coming soon</h2><p class="sub">Every big release with a live countdown to launch day, in your time zone. Dates come from each game's store page or publisher.</p>
+        <p class="updated" id="relUpdated"></p></div>
+      </div>
+      <div class="rels" id="relGrid"></div>
+    </div>
+  </section>
+
+  <section id="topics" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div><h2>Hot topics</h2><p class="sub">The biggest stories in gaming right now, from GTA 6 to every other big release. Updated daily.</p>
+        <p class="updated" id="topicsUpdated"></p></div>
+      </div>
+      <div class="topics" id="topicsGrid"></div>
     </div>
   </section>
 
@@ -261,6 +369,9 @@
         <a class="plat" style="--c:#ff5ca8" href="https://www.instagram.com/rsakgaming/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
           <div><b>Instagram</b><span>@rsakgaming</span></div></a>
+        <a class="plat" style="--c:#9146ff" href="https://www.twitch.tv/rsakgaming" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.7-2.8h3.8L22 14V2H4.3zm15.8 11.1-2.9 3h-4.7l-2.6 2.6v-2.6h-4V3.9h14.2v9.2zm-3-6v5.2h-1.8V7.1h1.8zm-4.8 0v5.2H10.5V7.1h1.8z"/></svg>
+          <div><b>Twitch</b><span>rsakgaming (live)</span></div></a>
         <a class="plat" style="--c:#00f0ff" href="https://www.tiktok.com/@rsak_gaming" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.4 6.4 0 1 0 5.4 6.3V8.6a8.1 8.1 0 0 0 4.8 1.6V6.8a4.8 4.8 0 0 1-4.8-4.8z"/></svg>
           <div><b>TikTok</b><span>@rsak_gaming</span></div></a>
@@ -277,7 +388,7 @@
         <div>
           <h2>Got a game, gear or app gamers should know about?</h2>
           <p class="sub" style="margin:18px 0 26px">We make it part of the feed, in the same style our audience already watches, on four platforms at once.</p>
-          <a class="btn btn-fire" href="mailto:rsakgaming56@gmail.com?subject=Partnership%20with%20RSAK%20Gaming">Email us about a partnership</a>
+          <button class="btn btn-fire" type="button" id="mailBtn">Email us about a partnership</button>
         </div>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><b>Sponsored reels</b><br><span class="sub">A dedicated reel or carousel about your product, posted everywhere.</span></div></li>
@@ -287,18 +398,37 @@
       </div>
     </div>
   </section>
+  <section class="fall" id="fall" aria-label="The end">
+    <div class="wrap">
+      <h2>You scrolled all the way down. Don't fall off the map.</h2>
+      <div class="cta-row"><a class="btn btn-fire" href="/links">Follow RSAK Gaming</a><a class="btn btn-ghost" href="#highlights">Back to the posts</a></div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <span>© <span id="yr">2026</span> RSAK Gaming. Game images belong to their publishers.</span>
-    <nav aria-label="Footer"><a href="/links">All links</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:rsakgaming56@gmail.com">Contact</a></nav>
+    <nav aria-label="Footer"><a href="/links">All links</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="#partners" id="contactLink">Contact</a></nav>
   </div>
 </footer>
 
+<dialog class="mail" id="mailDlg" aria-labelledby="mailTitle">
+  <button class="x" type="button" aria-label="Close" id="mailX">×</button>
+  <h3 id="mailTitle">Let's work together</h3>
+  <p>Email us at <b>contact@rsakgaming.com</b>. We usually reply within a day.</p>
+  <div class="opts">
+    <a class="btn btn-fire" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@rsakgaming.com&su=Partnership%20with%20RSAK%20Gaming">Write in Gmail</a>
+    <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://outlook.live.com/mail/0/deeplink/compose?to=contact@rsakgaming.com&subject=Partnership%20with%20RSAK%20Gaming">Write in Outlook</a>
+    <button class="btn btn-ghost" type="button" id="copyMail">Copy email address</button>
+  </div>
+  <p class="updated" id="mailNote" role="status" style="margin:14px 0 0"></p>
+</dialog>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const BASE = document.documentElement.dataset.base || "";
+  const DATA = "https://raw.githubusercontent.com/RSAK56/rsak-gaming-images/main/site-data/";  // refreshed by the bot
   const LIB = "https://raw.githubusercontent.com/RSAK56/rsak-gaming-images/main/library/";
   const shots = ["10453190f3452fdf", "665d47e175a6e1be", "8818416b294358c4", "a96ccb1dc0ebf872"];
   // two of four hand-picked colourful shots, different on each visit
@@ -324,7 +454,7 @@
   // highlights rail from the bot's latest posts
   const rail = document.getElementById("rail");
   const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-  fetch("highlights.json", {cache: "no-store"}).then(r => r.json()).then(({posts}) => {
+  fetch(DATA + "highlights.json", {cache: "no-store"}).then(r => r.ok ? r : fetch(BASE + "highlights.json")).then(r => r.json()).then(({posts}) => {
     rail.innerHTML = posts.map(p => `
       <article class="post" tabindex="0">
         <img src="${esc(p.image)}" alt="" loading="lazy">
@@ -359,6 +489,85 @@
   document.getElementById("next").onclick = () => rail.scrollBy({left: step(), behavior: reduce ? "auto" : "smooth"});
   document.getElementById("prev").onclick = () => rail.scrollBy({left: -step(), behavior: reduce ? "auto" : "smooth"});
 
+  // partnership email: Gmail, email app or copy, so the button always does something
+  const dlg = document.getElementById("mailDlg");
+  const openMail = e => { e && e.preventDefault(); dlg.showModal ? dlg.showModal() : (location.href = "mailto:contact@rsakgaming.com"); };
+  document.getElementById("mailBtn").onclick = openMail;
+  document.getElementById("contactLink").onclick = openMail;
+  document.getElementById("mailX").onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  const note = document.getElementById("mailNote");
+  document.getElementById("copyMail").onclick = async e => {
+    const btn = e.currentTarget, addr = "contact@rsakgaming.com";
+    let ok = false;
+    try { await navigator.clipboard.writeText(addr); ok = true; } catch {}
+    if (!ok) {  // older browsers and in-app browsers: copy through a hidden field
+      const f = Object.assign(document.createElement("textarea"), {value: addr});
+      f.style.cssText = "position:fixed;opacity:0"; dlg.appendChild(f); f.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      f.remove();
+    }
+    btn.textContent = ok ? "Copied" : addr;
+    note.textContent = ok ? "Email address copied. Paste it into any email app." : "Select the address above to copy it.";
+  };
+
+  // hot topics from the daily news collection
+  const g = document.getElementById("topicsGrid");
+  g.innerHTML = Array.from({length: 6}, () => `<div class="topic"><div class="pic"></div><div class="body"><span class="game">&nbsp;</span><h3>&nbsp;</h3></div></div>`).join("");
+  fetch(DATA + "topics.json", {cache: "no-store"}).then(r => r.ok ? r : fetch(BASE + "topics.json")).then(r => r.json()).then(({topics, updated}) => {
+    topics = topics.filter(t => t.image);
+    if (!topics.length) throw 0;
+    if (updated) document.getElementById("topicsUpdated").textContent = "Last updated " + new Date(updated + "T00:00:00").toLocaleDateString(undefined, {day: "numeric", month: "long"});
+    g.innerHTML = topics.map((t, i) => `
+      <a class="topic r3d" style="--d:${(i % 3) * .09}s" href="${esc(t.link)}" target="_blank" rel="noopener">
+        <div class="pic" data-img="${esc(t.image)}"></div>
+        <div class="body"><span class="game ${t.game === "GTA 6" ? "gta" : ""}">${esc(t.game)}</span>
+          <h3>${esc(t.title)}</h3><small>${esc(t.source)}</small></div>
+      </a>`).join("");
+    g.querySelectorAll(".pic[data-img]").forEach(pic => {  // shimmer until each picture has loaded
+      const im = new Image();
+      im.onload = () => { pic.style.backgroundImage = `url('${im.src}')`; pic.classList.add("loaded"); };
+      im.onerror = () => pic.closest(".topic").remove();
+      im.src = pic.dataset.img;
+    });
+    window.dispatchEvent(new Event("r3d"));
+  }).catch(() => { document.getElementById("topics").hidden = true; });
+
+  // coming soon: one ticking countdown per game (releases.json, refreshed daily by the bot)
+  const rg = document.getElementById("relGrid");
+  const MON = d => d.toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"});
+  fetch(DATA + "releases.json", {cache: "no-store"}).then(r => r.ok ? r.json() : Promise.reject()).then(({releases, updated}) => {
+    if (!releases || !releases.length) throw 0;
+    if (updated) document.getElementById("relUpdated").textContent = "Dates checked " + new Date(updated).toLocaleDateString(undefined, {day: "numeric", month: "long"});
+    rg.innerHTML = releases.slice(0, 12).map((g, i) => {
+      const at = g.date ? new Date(g.date + "T00:00:00") : null;  // launch day at midnight, viewer's time
+      const cls = !at ? "tba" : "";
+      return `<article class="rel r3d ${g.gta ? "gta" : ""} ${cls}" style="--d:${(i % 4) * .07}s" data-at="${at ? at.getTime() : ""}">
+        <div class="pic ${g.image ? "has" : ""}" ${g.image ? `style="background-image:url('${esc(g.image)}')"` : ""}><span>${esc(g.game)}</span></div>
+        <div class="body"><h3>${esc(g.game)}</h3><span class="rplat">${esc(g.platforms || "")}</span>
+          ${at ? `<div class="rclock" aria-live="off"><div><b>0</b><small>days</small></div><div><b>0</b><small>hrs</small></div><div><b>0</b><small>min</small></div><div><b>0</b><small>sec</small></div></div>`
+               : `<div class="state">TBA${g.year ? " " + esc(g.year) : ""}</div>`}
+          <div class="when"><span>${at ? MON(at) : "Date not announced"}</span>${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.source || "Source")}</a>` : ""}</div>
+        </div></article>`;
+    }).join("");
+    const pad = n => String(n).padStart(2, "0");
+    const tick = () => {
+      const now = Date.now();
+      rg.querySelectorAll(".rel[data-at]:not(.tba)").forEach(el => {
+        const left = +el.dataset.at - now, c = el.querySelector(".rclock");
+        if (left <= 0) {
+          if (c) { c.outerHTML = `<div class="state">Out now</div>`; el.classList.add("out"); }
+          return;
+        }
+        const s = Math.floor(left / 1000), b = c.querySelectorAll("b");
+        b[0].textContent = Math.floor(s / 86400); b[1].textContent = pad(Math.floor(s % 86400 / 3600));
+        b[2].textContent = pad(Math.floor(s % 3600 / 60)); b[3].textContent = pad(s % 60);
+      });
+    };
+    tick(); setInterval(tick, 1000);
+    window.dispatchEvent(new Event("r3d"));
+  }).catch(() => { document.getElementById("releases").hidden = true; });
+
   // count the scoreboard up once, when it scrolls into view
   const fmt = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "K" : String(n);
   const nums = document.querySelectorAll("[data-count]");
@@ -376,5 +585,245 @@
   } else nums.forEach(run);
 })();
 </script>
+
+<script type="module">
+// v4: every section owns its own 3D scene, drawn only inside that section's box,
+// so a scene scrolls away with its section and the next one starts fresh.
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const small = innerWidth < 760;
+const canvas = document.getElementById("gl");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias: !small, alpha: true, powerPreference: "high-performance"}); }
+catch { canvas.remove(); throw 0; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.4 : 2));
+renderer.setScissorTest(true);
+renderer.setClearColor(0x000000, 0);
+const BASE = document.documentElement.dataset.base || "";
+const C = {fire: 0xff7a1a, ember: 0xff5ca8, cyan: 0x00f0ff, violet: 0x9b5cff};
+const PAL = [C.fire, C.ember, C.cyan, C.violet];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let px = 0, py = 0, tx = 0, ty = 0;
+addEventListener("pointermove", e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
+
+const scenes = [];
+function stage(el, fov = 45, z = 12) {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, .1, 80);
+  cam.position.z = z;
+  scene.add(new THREE.AmbientLight(0x7a6aa8, .9));
+  const a = new THREE.PointLight(C.fire, 80, 40); a.position.set(-6, 4, 6); scene.add(a);
+  const b = new THREE.PointLight(C.cyan, 60, 40); b.position.set(6, -3, 5); scene.add(b);
+  const s = {el, scene, cam, update: () => {}}; scenes.push(s); return s;
+}
+const glow = (geo, color, opacity = .9) => new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({color, transparent: true, opacity}));
+const shell = (color, k = .18) => new THREE.MeshStandardMaterial({color: 0x161a30, metalness: .7, roughness: .3, emissive: color, emissiveIntensity: k, flatShading: true});
+
+// 1. Hero: loot orbiting the wordmark; tap a piece to make it burst-spin
+{
+  const S = stage(document.querySelector(".hero"));
+  const geos = [() => new THREE.BoxGeometry(1.2, 1.2, 1.2), () => new THREE.IcosahedronGeometry(.85, 0),
+    () => new THREE.CylinderGeometry(.75, .75, .18, 28), () => new THREE.TorusGeometry(.7, .2, 14, 40), () => new THREE.OctahedronGeometry(.85, 0)];
+  const n = small ? 8 : 14, loot = [];
+  for (let i = 0; i < n; i++) {
+    const g = geos[i % geos.length](), c = PAL[i % 4], m = new THREE.Mesh(g, shell(c));
+    m.add(glow(g, c)); m.userData = {boost: 0, ph: rnd() * 6.3, sp: new THREE.Vector3(rnd() - .5, rnd() - .5, 0).multiplyScalar(.7),
+      home: new THREE.Vector3(Math.cos(i / n * 6.28) * (small ? 3.1 : 7.2), Math.sin(i / n * 6.28) * (small ? 4.4 : 3.6) + .4, -2 - (i % 3))};
+    m.scale.setScalar((.5 + rnd() * .6) * (small ? .6 : 1)); S.scene.add(m); loot.push(m);
+  }
+  const ray = new THREE.Raycaster(), v = new THREE.Vector2();
+  const hit = e => { const r = S.el.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(v, S.cam); return ray.intersectObjects(loot, false)[0]; };
+  S.el.addEventListener("pointermove", e => S.el.classList.toggle("hot", !!hit(e)));
+  S.el.addEventListener("click", e => { const h = hit(e); if (h) h.object.userData.boost = 1; });
+  document.getElementById("hint").hidden = false;
+  S.update = (t, p) => loot.forEach(m => {
+    const u = m.userData, b = u.boost; u.boost *= .96;
+    m.position.set(u.home.x * (1 + p * .6), u.home.y + Math.sin(t * .8 + u.ph) * .35 - p * 4, u.home.z);
+    m.rotation.x += (u.sp.x + b * 6) * .016; m.rotation.y += (u.sp.y + b * 9) * .016;
+    m.material.emissiveIntensity = .18 + b * 1.4;
+  });
+}
+
+// 2. Highlights: a neon ring tunnel you fly through as you scroll past the posts
+{
+  const S = stage(document.getElementById("highlights"), 60, 6);
+  const rings = [];
+  for (let i = 0; i < 18; i++) {
+    const g = new THREE.TorusGeometry(4.2, .03, 6, 64), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: PAL[i % 4], transparent: true, opacity: .55}));
+    m.position.z = -i * 3; m.rotation.z = i * .3; S.scene.add(m); rings.push(m);
+  }
+  S.update = (t, p) => rings.forEach((m, i) => {
+    let z = ((-i * 3 + p * 54 + t * 1.5) % 54) - 50; m.position.z = z; m.rotation.z += .002 * (i % 2 ? 1 : -1);
+    m.material.opacity = Math.min(.6, (z + 50) / 40);
+  });
+}
+
+// 3. Hot topics: a wireframe globe with news pings orbiting it
+{
+  const S = stage(document.getElementById("topics"));
+  const globe = new THREE.Group(); S.scene.add(globe);
+  globe.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(3.4, 3)),
+    new THREE.LineBasicMaterial({color: C.cyan, transparent: true, opacity: .16})));
+  const pings = [];
+  for (let i = 0; i < 26; i++) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.07 + rnd() * .07, 10, 10), new THREE.MeshBasicMaterial({color: PAL[i % 4]}));
+    const th = rnd() * 6.28, ph = Math.acos(2 * rnd() - 1); m.position.setFromSphericalCoords(3.45, ph, th); globe.add(m); pings.push(m);
+  }
+  const orbit = new THREE.Mesh(new THREE.TorusGeometry(4.6, .02, 6, 120), new THREE.MeshBasicMaterial({color: C.ember, transparent: true, opacity: .5}));
+  orbit.rotation.x = 1.2; S.scene.add(orbit);
+  S.update = (t, p) => {
+    globe.position.set(small ? 0 : 6.5, small ? 3 : 0, -4); orbit.position.copy(globe.position);
+    globe.rotation.y = t * .12 + p * 2; orbit.rotation.z = t * .3;
+    pings.forEach((m, i) => m.scale.setScalar(1 + .6 * Math.max(0, Math.sin(t * 2 + i))));
+  };
+}
+
+// 4. Scoreboard: an equaliser of bars rising from the floor
+{
+  const S = stage(document.querySelector(".score").closest("section"), 40, 16);
+  const cols = small ? 14 : 26, bars = new THREE.InstancedMesh(new THREE.BoxGeometry(.5, 1, .5), new THREE.MeshStandardMaterial({metalness: .4, roughness: .4}), cols);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  for (let i = 0; i < cols; i++) bars.setColorAt(i, col.setHex(PAL[i % 4]));
+  S.scene.add(bars);
+  S.update = (t, p) => {
+    for (let i = 0; i < cols; i++) {
+      const h = .3 + (Math.sin(t * 2 + i * .7) * .5 + .5) * 3.5 * Math.min(1, p * 2.2);
+      dummy.position.set((i - cols / 2) * .75, -3.8 + h / 2, -3); dummy.scale.set(1, h, 1); dummy.updateMatrix(); bars.setMatrixAt(i, dummy.matrix);
+    }
+    bars.instanceMatrix.needsUpdate = true;
+  };
+}
+
+// 5. What we post: our own gameplay shots as floating 3D panels on a slow helix
+{
+  const S = stage(document.getElementById("formats"));
+  const LIB = "https://raw.githubusercontent.com/RSAK56/rsak-gaming-images/main/library/";
+  const ids = ["665d47e175a6e1be", "a96ccb1dc0ebf872", "8818416b294358c4", "10453190f3452fdf", "c100a510bd04637d", "586461e9e5749d17"];
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
+  const ring = new THREE.Group(); S.scene.add(ring);
+  ids.forEach((id, i) => {
+    const mat = new THREE.MeshBasicMaterial({color: 0x333344, transparent: true, opacity: .32, side: THREE.DoubleSide});
+    loader.load(LIB + id + ".jpg", tex => { tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; });
+    const g = new THREE.PlaneGeometry(3.2, 1.8), m = new THREE.Mesh(g, mat); m.add(glow(g, PAL[i % 4], .8));
+    const a = i / ids.length * 6.28; m.position.set(Math.cos(a) * 6.5, (i - 2.5) * .9, Math.sin(a) * 6.5 - 8); m.lookAt(0, m.position.y, -8);
+    ring.add(m);
+  });
+  S.update = (t, p) => { ring.rotation.y = t * .08 + p * 3.2; ring.position.y = (p - .5) * -2; };
+}
+
+// 6. Follow: four platform-coloured orbs circling each other
+{
+  const S = stage(document.getElementById("follow"));
+  const cols = [0xff2d4d, C.ember, C.cyan, 0x4c8dff];
+  const orbs = cols.map(c => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 2), new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: .6, roughness: .2}));
+    m.add(new THREE.PointLight(c, 12, 8)); S.scene.add(m); return m; });
+  S.update = (t, p) => orbs.forEach((m, i) => { const a = t * .6 + i * 1.57 + p * 4;
+    m.position.set(Math.cos(a) * (small ? 2.6 : 6), Math.sin(a * 1.3) * 2.2, Math.sin(a) * 2 - 5); });
+}
+
+// 7. Partners: a slow shower of glowing coins
+{
+  const S = stage(document.getElementById("partners"));
+  const n = small ? 16 : 34, g = new THREE.CylinderGeometry(.42, .42, .08, 24), coins = [];
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x2a1a08, metalness: .9, roughness: .25, emissive: C.fire, emissiveIntensity: .45}));
+    m.userData = {x: (rnd() - .5) * 18, y: rnd() * 14, z: -rnd() * 8 - 2, s: .4 + rnd() * .8, r: rnd() * 6}; S.scene.add(m); coins.push(m); }
+  S.update = (t) => coins.forEach(m => { const u = m.userData;
+    m.position.set(u.x, 7 - ((u.y + t * u.s) % 14), u.z); m.rotation.x = t * u.s * 2 + u.r; m.rotation.z = t * .5 + u.r; });
+}
+
+// 8. Finale: a character tumbling down through neon rings as you scroll to the end, then waving
+{
+  const S = stage(document.getElementById("fall"), 40, 12);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 8); S.scene.add(sun);
+  const rings = [];
+  for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.4, .05, 8, 80), new THREE.MeshBasicMaterial({color: PAL[i % 4], transparent: true, opacity: .7}));
+    m.rotation.x = Math.PI / 2; m.position.set(0, 6 - i * 2.4, -2); S.scene.add(m); rings.push(m); }
+  let bot = null, mixer = null, acts = {}, current = null;
+  const play = name => { if (!acts[name] || current === name) return; const next = acts[name]; next.reset().fadeIn(.3).play();
+    if (current) acts[current].fadeOut(.3); current = name; };
+  new GLTFLoader().load(BASE + "assets/robot.glb", g => {
+    bot = g.scene; bot.scale.setScalar(small ? .5 : .55); S.scene.add(bot);
+    mixer = new THREE.AnimationMixer(bot);
+    g.animations.forEach(a => { acts[a.name] = mixer.clipAction(a); });
+    if (acts.Wave) { acts.Wave.setLoop(THREE.LoopRepeat); }
+    play("Jump");
+  });
+  let last = 0;
+  S.update = (t, p) => {
+    rings.forEach((m, i) => { m.rotation.z = t * (i % 2 ? .4 : -.4); m.material.opacity = .25 + .5 * Math.max(0, 1 - Math.abs(m.position.y - (6 - p * 14)) / 4); });
+    if (!bot) return;
+    const k = Math.min(1, p / .82), landed = p > .82;
+    bot.position.set(small ? 1.6 : 4.6, landed ? -5.6 : 7 - k * 12.6, small ? -3 : -1);
+    bot.rotation.set(landed ? 0 : k * 9, landed ? -.4 : t * 1.4, landed ? 0 : Math.sin(t * 2) * .4);
+    play(landed ? "Wave" : "Jump");
+    if (mixer) mixer.update(Math.min(.05, t - last)); last = t;
+  };
+}
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+addEventListener("resize", resize); resize();
+const clock = new THREE.Clock(); let running = true;
+document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(frame); });
+function frame() {
+  if (!running) return;
+  const t = clock.getElapsedTime(), H = innerHeight;
+  px += (tx - px) * .05; py += (ty - py) * .05;
+  renderer.setScissor(0, 0, innerWidth, H); renderer.setViewport(0, 0, innerWidth, H); renderer.clear();
+  for (const s of scenes) {
+    const r = s.el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H || r.width === 0) continue;  // only draw sections on screen
+    const p = Math.min(1, Math.max(0, (H - r.top) / (r.height + H)));  // 0 entering at the bottom, 1 leaving at the top
+    s.update(t, p);
+    s.scene.rotation.y = px * .3; s.scene.rotation.x = py * .15;
+    const top = Math.max(0, r.top), bottom = Math.min(H, r.bottom);
+    s.cam.aspect = r.width / r.height; s.cam.updateProjectionMatrix();
+    renderer.setViewport(r.left, H - r.bottom, r.width, r.height);  // the scene is laid out over the whole section
+    renderer.setScissor(r.left, H - bottom, r.width, bottom - top);  // but only drawn where the section is visible
+    renderer.render(s.scene, s.cam);
+  }
+  if (!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (reduce) addEventListener("scroll", () => requestAnimationFrame(frame), {passive: true});
+</script>
+<script>
+// v4: cards fly in in 3D the first time they're seen; tilt under the pointer; the rail curves like a coverflow
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mark = () => {
+    document.querySelectorAll(".tile, .plat, .score > div, .partner li").forEach((el, i) => {
+      if (!el.classList.contains("r3d")) { el.classList.add("r3d"); el.style.setProperty("--d", (i % 4) * .08 + "s"); }
+    });
+    if (reduce) { document.querySelectorAll(".r3d").forEach(el => el.classList.add("in")); return; }
+    document.querySelectorAll(".r3d:not(.in):not(.watch)").forEach(el => { el.classList.add("watch"); io.observe(el); });
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .15, rootMargin: "0px 0px -6% 0px"});
+  mark(); addEventListener("r3d", mark);
+  if (reduce) return;
+  if (matchMedia("(hover: hover)").matches) {
+    document.addEventListener("pointermove", e => {
+      const el = e.target.closest(".tile.in, .plat.in, .score > div.in, .topic.in");
+      document.querySelectorAll(".tilting").forEach(o => { if (o !== el) { o.classList.remove("tilting"); o.style.transform = ""; } });
+      if (!el) return;
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.classList.add("tilting"); el.style.transition = "transform .15s ease-out";
+      el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-3px)`;
+    }, {passive: true});
+  }
+  const rail = document.getElementById("rail");
+  const curve = () => {
+    const c = rail.getBoundingClientRect(), mid = c.left + c.width / 2;
+    rail.querySelectorAll(".post").forEach(p => {
+      const r = p.getBoundingClientRect(), d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - mid) / (c.width / 2)));
+      p.style.transform = `perspective(1200px) rotateY(${-d * 18}deg) scale(${1 - Math.abs(d) * .08})`;
+    });
+  };
+  rail.addEventListener("scroll", () => requestAnimationFrame(curve), {passive: true});
+  addEventListener("resize", curve);
+  new MutationObserver(curve).observe(rail, {childList: true});
+})();
+</script>
+
 </body>
 </html>

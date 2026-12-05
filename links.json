@@ -4,6 +4,7 @@
   "links": [
     {"label": "YouTube", "handle": "@RSAKGAMING", "url": "https://www.youtube.com/@RSAKGAMING", "icon": "youtube"},
     {"label": "Instagram", "handle": "@rsakgaming", "url": "https://www.instagram.com/rsakgaming/", "icon": "instagram"},
+    {"label": "Twitch (live)", "handle": "rsakgaming", "url": "https://www.twitch.tv/rsakgaming", "icon": "twitch"},
     {"label": "TikTok", "handle": "@rsak_gaming", "url": "https://www.tiktok.com/@rsak_gaming", "icon": "tiktok"},
     {"label": "Facebook", "handle": "RSAK Gaming", "url": "https://www.facebook.com/profile.php?id=61595927129527", "icon": "facebook"}
   ]
