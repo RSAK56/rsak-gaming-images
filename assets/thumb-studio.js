@@ -489,6 +489,8 @@
       else if (k === "scale") L.scale = +v / 100; else if (k === "maxW") L.maxW = +v / 100;
       else if (k === "fx") { L.fx = v; if (v === "graffiti") Object.assign(L, GRAFFITI, {color: L.color, rot: L.rot || GRAFFITI.rot}); }
       else if (k === "depth") L.depth = +v;
+      else if (k === "size") { L.size = +v;  // 14 Dec: a bigger size widens the text box too (Max width used to cap it, so it flickered)
+        if (L.type === "text" && g) { const m = measureText(L, g); if (m.size < L.size * L.scale - 2) L.maxW = Math.min(1, Math.max(L.maxW || .5, (m.w / W()) * (L.size * L.scale) / Math.max(1, m.size) + .02)); } }
       else L[k] = typeof L[k] === "number" ? +v : v; }
     { const L = selected(); if (L && L.font && document.fonts) document.fonts.load(`100px "${L.font}"`).then(() => draw()).catch(() => {}); }
     draw(); if (!live) { commit(); if (["grad", "bgOn", "fill", "text", "font", "fx"].includes(k) || k.startsWith("bg.")) renderPanel(); }
