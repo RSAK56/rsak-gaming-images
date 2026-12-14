@@ -19,7 +19,7 @@
     breaking: {name: "Breaking red", text: "#FFFFFF", alt: "#FFD400", hi: "#FF2D2D", stroke: "#000000", glow: "#FF2D2D"},
     clean: {name: "Clean", text: "#FFFFFF", alt: "#FFFFFF", hi: "#FFD400", stroke: "#000000", glow: "#FFFFFF"},
   };
-  const CATS = ["All", "Characters", "Locations", "Vehicles", "Action", "Key art", "Screenshots"];
+  const CATS = ["All", "Characters", "Locations", "Vehicles", "Action", "Key art", "Screenshots", "Web"];
   const EMOJI = ["🔥", "😱", "💰", "🚨", "👀", "💀", "🤯", "✅", "❌", "⭐", "🏆", "💥"];
   const $ = (root, sel) => root.querySelector(sel);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -371,8 +371,8 @@
     $(root, "#tsCats").innerHTML = CATS.filter(c => c === "All" || counts[c]).map(c => `<button type="button" class="ts-chip" data-cat="${c}" aria-pressed="${S.lib.cat === c}">${c}${c === "All" ? ` ${S.lib.items.length}` : ` ${counts[c]}`}</button>`).join("");
     const q = S.lib.q.toLowerCase();
     const list = S.lib.items.filter(i => (S.lib.cat === "All" || i.cat === S.lib.cat) && (!q || ((i.tags || []).join(" ") + " " + (i.scene || "") + " " + (i.src || "")).toLowerCase().includes(q)));
-    box.innerHTML = list.length ? list.slice(0, 120).map(i => `<button type="button" data-url="${esc(i.url)}" title="${esc(i.scene || i.src || "")}"><img src="${esc(proxied(i.url))}" alt="${esc(i.scene || "")}" loading="lazy" onerror="this.parentElement.remove()"></button>`).join("")
-      : `<p class="ts-empty">${S.lib.items.length ? "Nothing matches. Try another category or word." : "No official pictures found for this game. Use a frame from your own gameplay (Upload)."}</p>`;
+    box.innerHTML = list.length ? list.slice(0, 120).map(i => `<button type="button" data-url="${esc(i.url)}" title="${esc([i.scene, i.src].filter(Boolean).join(" · "))}"><img src="${esc(proxied(i.url))}" alt="${esc(i.scene || "")}" loading="lazy" onerror="this.parentElement.remove()"></button>`).join("")
+      : `<p class="ts-empty">${S.lib.items.length ? "Nothing matches. Try another category or word." : "No pictures found. Try other words (for example the game's name, a person or a place), or upload your own."}</p>`;
   }
   async function useImage(src, cut) {
     try { await asset(src); } catch { return toast("Could not load that picture"); }
@@ -562,7 +562,7 @@
             <span class="sp" style="flex:1"></span><span class="note">Click puts it in as</span>
             <button type="button" class="ts-chip" data-mode="bg" aria-pressed="true">Background</button><button type="button" class="ts-chip" data-mode="layer" aria-pressed="false">Layer</button></div>
           <div id="tsOfficial" class="ts-panel">
-            <form class="ts-row" id="tsGameF"><input type="search" id="tsGame" list="tsGames" placeholder="Game name, e.g. GTA 6, Black Ops 7" aria-label="Game" style="flex:1 1 200px"><datalist id="tsGames"></datalist>
+            <form class="ts-row" id="tsGameF"><input type="search" id="tsGame" list="tsGames" placeholder="Search anything: GTA 6, Game Awards, Lady Gaga, Miami, Lamborghini…" aria-label="Search pictures" style="flex:1 1 200px"><datalist id="tsGames"></datalist>
               <button class="btn btn-ghost btn-sm" type="submit">Find pictures</button></form>
             <div class="ts-chips" id="tsCats"></div>
             <input type="search" id="tsQ" placeholder="Filter: jason, car, beach, police…" aria-label="Filter pictures">
@@ -571,7 +571,7 @@
           <div class="ts-row"><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload a picture<input type="file" id="tsUp" accept="image/*" hidden></label>
             <label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload a photo of me<input type="file" id="tsUpMe" accept="image/*" hidden></label>
             <button type="button" class="btn btn-ghost btn-sm" id="tsRefresh">Refresh my photos</button></div>
-          <p class="ts-hint">Only official screenshots, your gameplay frames and your own photos. Never leaked images or other creators' thumbnails.</p>
+          <p class="ts-hint">Game pictures come from official screenshots and Steam. "Web" pictures are free-to-use images from Openverse and Wikimedia Commons (hover one to see its licence; some ask for a credit in your description). Never leaked images or other creators' thumbnails.</p>
         </div>
       </div>
       <div class="ts-panel">
