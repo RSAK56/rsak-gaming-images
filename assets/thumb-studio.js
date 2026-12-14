@@ -82,11 +82,27 @@
   .ts-empty { color: var(--dim); font-size: 13px; grid-column: 1 / -1; padding: 10px 2px; }
   .ts-size { font: 600 12px var(--body); color: var(--dim); }
   .ts-size.big { color: var(--warn); }
+  .ts-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--line);
+    border-radius: 14px; background: rgba(13,16,32,.8); }
+  .ts-tools .grp { display: inline-flex; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; }
+  .ts-tools .grp button { background: none; border: 0; border-right: 1px solid var(--line); color: var(--bone); width: 34px; height: 32px; cursor: pointer;
+    display: grid; place-items: center; }
+  .ts-tools .grp button:last-child { border-right: 0; }
+  .ts-tools .grp button:hover:not(:disabled) { background: rgba(0,240,255,.12); }
+  .ts-tools .grp button:disabled { opacity: .35; cursor: default; }
+  .ts-tools .grp button svg { width: 18px; height: 18px; }
+  .ts-tools .lab { font: 600 11.5px var(--body); color: var(--dim); margin: 0 2px 0 6px; }
+  .ts-tools .sp { flex: 1; }
+  .ts-tools label { display: inline-flex; gap: 6px; align-items: center; font: 600 12px var(--body); color: var(--dim); cursor: pointer; }
+  .ts-mini { display: flex; gap: 14px; align-items: flex-end; margin-top: 10px; flex-wrap: wrap; }
+  .ts-mini figure { margin: 0; display: grid; gap: 4px; }
+  .ts-mini canvas { border-radius: 8px; box-shadow: 0 0 0 1px var(--line2); display: block; }
+  .ts-mini figcaption { font: 500 11.5px var(--body); color: var(--dim); }
   `;
 
   // ---------- state ----------
   const S = {
-    fmt: "16:9", palette: "punch", sel: null, assets: {}, layers: [], guides: true,
+    fmt: "16:9", palette: "punch", sel: null, assets: {}, layers: [], guides: true, grid: false, safe: false, snap: true, snapLines: [],
     bg: {kind: "gradient", src: "", c1: "#1a0b2e", c2: "#4a1550", zoom: 100, x: 0, y: 0, blur: 0, dark: 30, bright: 100, contrast: 105, sat: 110, tint: "#000000", tintA: 0, vignette: 35, flip: false},
     ctx: {issue: null, title: "", game: "GTA 6"}, lib: {tab: "official", cat: "All", q: "", items: [], photos: [], mode: "bg", game: ""},
     undo: [], redo: [],
@@ -108,7 +124,7 @@
     const p = P();
     return Object.assign({id: uid(), type: "text", name: "", text: t, font: "Anton", size: 150, color: p.text, color2: "", hi: p.hi,
       stroke: 12, strokeColor: p.stroke, glow: 0, glowColor: p.glow, shadow: 10, bgOn: false, bgColor: "#000000", bgA: 70, pad: 18,
-      upper: true, spacing: 0, align: "center", fx: "none", depth: 0, extrude: "#1A0030", outer: "#FFFFFF", rot: 0, x: W() * .72, y: H() * .5, scale: 1, opacity: 100, hidden: false, maxW: .52}, o);
+      upper: true, spacing: 0, align: "center", ab: true, fx: "none", depth: 0, extrude: "#1A0030", outer: "#FFFFFF", rot: 0, x: W() * .72, y: H() * .5, scale: 1, opacity: 100, hidden: false, maxW: .52}, o);
   }
   function imageLayer(src, o = {}) {
     return Object.assign({id: uid(), type: "image", name: "", src, x: W() * .25, y: H() * .55, scale: 1, rot: 0, flip: false, glow: 30,
@@ -126,7 +142,11 @@
   // ---------- history ----------
   const snap = () => JSON.stringify({layers: S.layers, bg: S.bg, fmt: S.fmt, palette: S.palette});
   function commit() { S.undo.push(snap()); if (S.undo.length > 60) S.undo.shift(); S.redo = []; persistDraft(); }
-  function restore(json) { const d = JSON.parse(json); S.layers = d.layers; S.bg = d.bg; S.fmt = d.fmt; S.palette = d.palette;
+  function migrate(layers) {  // 14 Dec: left/right text used to hang off the layer's point; keep old designs in place
+    (layers || []).forEach(L => { if (L.type !== "text" || L.ab) return; L.ab = true;
+      if ((L.align === "left" || L.align === "right") && g) { const w = measureText(L, g).w; L.x += L.align === "left" ? w / 2 : -w / 2; } });
+    return layers; }
+  function restore(json) { const d = JSON.parse(json); S.layers = migrate(d.layers); S.bg = d.bg; S.fmt = d.fmt; S.palette = d.palette;
     Promise.all(S.layers.filter(l => l.type === "image").map(l => asset(l.src).catch(() => null)).concat([S.bg.src ? asset(S.bg.src).catch(() => null) : null]))
       .then(() => { syncFmt(); renderAll(); }); }
   function undo() { if (S.undo.length < 2) return; S.redo.push(S.undo.pop()); restore(S.undo[S.undo.length - 1]); }
@@ -191,11 +211,11 @@
       const m = measureText(L, x); x.font = fontStr(L, m.size); if ("letterSpacing" in x) x.letterSpacing = `${L.spacing * m.size / 100}px`;
       x.textBaseline = "middle"; x.lineJoin = "round";
       if (L.bgOn) { const pad = L.pad, bw = m.w + pad * 2, bh = m.h + pad * 2; x.fillStyle = L.bgColor; x.globalAlpha *= L.bgA / 100;
-        const bx = L.align === "left" ? -pad : L.align === "right" ? -bw + pad : -bw / 2; roundRect(x, bx, -bh / 2, bw, bh, Math.min(16, pad)); x.fill();
+        const bx = -bw / 2;  // 14 Dec: the box is always centred on the layer, lines align inside it roundRect(x, bx, -bh / 2, bw, bh, Math.min(16, pad)); x.fill();
         x.globalAlpha = (L.opacity ?? 100) / 100; }
       m.lines.forEach((line, i) => {
         const parts = rich(line), lw = parts.reduce((a, r) => a + x.measureText(r.t).width, 0);
-        let cx = L.align === "left" ? 0 : L.align === "right" ? -lw : -lw / 2; const cy = -m.h / 2 + m.lh * (i + .5) + m.size * .04;
+        let cx = L.align === "left" ? -m.w / 2 : L.align === "right" ? m.w / 2 - lw : -lw / 2; const cy = -m.h / 2 + m.lh * (i + .5) + m.size * .04;
         parts.forEach(r => {
           const tw = x.measureText(r.t).width; let fill = r.hi ? L.hi : L.color;
           if (!r.hi && L.color2) { const gr = x.createLinearGradient(0, cy - m.size / 2, 0, cy + m.size / 2); gr.addColorStop(0, L.color); gr.addColorStop(1, L.color2); fill = gr; }
@@ -245,18 +265,51 @@
     if (!forExport) {
       if (S.guides && S.fmt === "16:9") { x.strokeStyle = "rgba(255,255,255,.35)"; x.setLineDash([10, 8]); x.lineWidth = 2;
         x.strokeRect(w - 190, h - 78, 170, 58); x.fillStyle = "rgba(255,255,255,.5)"; x.font = "500 18px system-ui"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("timestamp", w - 105, h - 49); x.setLineDash([]); }
+      if (S.grid) { x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 1.5; x.beginPath();
+        for (const f of [1 / 3, 2 / 3]) { x.moveTo(w * f, 0); x.lineTo(w * f, h); x.moveTo(0, h * f); x.lineTo(w, h * f); } x.stroke(); }
+      if (S.safe) { const m = safeM(); x.strokeStyle = "rgba(255,214,0,.55)"; x.setLineDash([6, 6]); x.lineWidth = 2; x.strokeRect(m, m, w - 2 * m, h - 2 * m); x.setLineDash([]); }
+      if (S.snapLines.length) { x.strokeStyle = "#FF2DAA"; x.lineWidth = 2; x.beginPath();
+        S.snapLines.forEach(([k, v]) => { if (k === "x") { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } }); x.stroke(); }
       const L = selected(); if (L && !L.hidden) {
         const b = bounds(L, x); x.save(); x.translate(L.x, L.y); x.rotate((L.rot || 0) * Math.PI / 180);
         x.strokeStyle = "#00F0FF"; x.lineWidth = 3; x.setLineDash([12, 8]); x.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); x.setLineDash([]);
         x.fillStyle = "#00F0FF"; x.fillRect(b.w / 2 - 12, b.h / 2 - 12, 24, 24); x.restore(); }
     }
     x.restore();
+    if (!forExport && !draw.skipMini) mini();
+  }
+  // how the thumbnail looks small: YouTube home on a phone (about 360 px wide) and search on desktop (246 px)
+  let miniT = 0;
+  function mini() { clearTimeout(miniT); miniT = setTimeout(() => { if (!root) return;
+    root.querySelectorAll("[data-mini]").forEach(c => { const mw = S.fmt === "16:9" ? +c.dataset.mini : Math.round(+c.dataset.mini * .45), mh = Math.round(mw * H() / W());
+      if (c.width !== mw || c.height !== mh) { c.width = mw; c.height = mh; }
+      const prev = S.sel; S.sel = null; const keep = S.snapLines; S.snapLines = [];
+      draw(true); const cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(cv, 0, 0, mw, mh);
+      S.sel = prev; S.snapLines = keep; });
+    drawNoMini(); }, 120); }
+  function drawNoMini() { draw.skipMini = true; try { draw(); } finally { draw.skipMini = false; } }
+  const safeM = () => Math.round(W() * 0.04);
+
+  // ---------- align and snap ----------
+  function box(L) { const b = bounds(L, g), a = (L.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s2 = Math.abs(Math.sin(a));
+    return {w: b.w * c + b.h * s2, h: b.w * s2 + b.h * c}; }  // the turned layer's outer box
+  function align(L, how) { const b = box(L), m = S.safe ? safeM() : 0, w = W(), h = H();
+    if (how === "l") L.x = m + b.w / 2; else if (how === "c") L.x = w / 2; else if (how === "r") L.x = w - m - b.w / 2;
+    else if (how === "t") L.y = m + b.h / 2; else if (how === "m") L.y = h / 2; else if (how === "b") L.y = h - m - b.h / 2; }
+  function snapMove(L, nx, ny) {  // centre and edges stick to the canvas middle, thirds, safe margin and other layers
+    const b = box(L), w = W(), h = H(), m = safeM(), tol = 10 * w / 1280, lines = [];
+    const xs = [w / 2, w / 3, 2 * w / 3, m, w - m, 0, w], ys = [h / 2, h / 3, 2 * h / 3, m, h - m, 0, h];
+    S.layers.forEach(o => { if (o === L || o.hidden) return; const ob = box(o); xs.push(o.x, o.x - ob.w / 2, o.x + ob.w / 2); ys.push(o.y, o.y - ob.h / 2, o.y + ob.h / 2); });
+    const best = (val, offs, cands) => { let r = null; offs.forEach(off => cands.forEach(c => { const d = Math.abs(val + off - c); if (d <= tol && (!r || d < r.d)) r = {d, v: c - off, line: c}; })); return r; };
+    const bx = best(nx, [0, -b.w / 2, b.w / 2], xs), by = best(ny, [0, -b.h / 2, b.h / 2], ys);
+    if (bx) { nx = bx.v; lines.push(["x", bx.line]); } if (by) { ny = by.v; lines.push(["y", by.line]); }
+    return {x: nx, y: ny, lines};
   }
 
   // ---------- canvas interaction ----------
   function pt(e) { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * W() / r.width, y: (e.clientY - r.top) * H() / r.height}; }
   function local(L, p) { const a = -(L.rot || 0) * Math.PI / 180, dx = p.x - L.x, dy = p.y - L.y; return {x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a)}; }
-  function hit(p) { for (let i = S.layers.length - 1; i >= 0; i--) { const L = S.layers[i]; if (L.hidden) continue; const b = bounds(L, g), q = local(L, p);
+  function hit(p) { for (let i = S.layers.length - 1; i >= 0; i--) { const L = S.layers[i]; if (L.hidden || L.locked) continue; const b = bounds(L, g), q = local(L, p);
     if (Math.abs(q.x) <= b.w / 2 && Math.abs(q.y) <= b.h / 2) return {L, corner: q.x > b.w / 2 - 30 && q.y > b.h / 2 - 30}; } return null; }
   let drag = null;
   function onDown(e) {
@@ -264,19 +317,22 @@
     if (sel) { const b = bounds(sel, g), q = local(sel, p); if (q.x > b.w / 2 - 30 && q.y > b.h / 2 - 30 && Math.abs(q.x) <= b.w / 2 + 8 && Math.abs(q.y) <= b.h / 2 + 8) {
       drag = {L: sel, mode: "scale", d0: Math.hypot(p.x - sel.x, p.y - sel.y), s0: sel.scale}; cv.setPointerCapture(e.pointerId); return; } }
     const h = hit(p);
-    if (h) { S.sel = h.L.id; drag = {L: h.L, mode: h.corner ? "scale" : "move", ox: p.x - h.L.x, oy: p.y - h.L.y, d0: Math.hypot(p.x - h.L.x, p.y - h.L.y), s0: h.L.scale}; cv.setPointerCapture(e.pointerId); }
+    if (h) { S.sel = h.L.id; drag = {L: h.L, mode: h.corner ? "scale" : "move", ox: p.x - h.L.x, oy: p.y - h.L.y, x0: h.L.x, y0: h.L.y, d0: Math.hypot(p.x - h.L.x, p.y - h.L.y), s0: h.L.scale}; cv.setPointerCapture(e.pointerId); }
     else { S.sel = null; if (S.bg.kind === "image") drag = {mode: "bg", sx: p.x, sy: p.y, bx: S.bg.x, by: S.bg.y}; }
     renderPanel(); draw();
   }
   function onMove(e) {
     const p = pt(e);
     if (!drag) { const h = hit(p); cv.style.cursor = h ? (h.corner && h.L.id === S.sel ? "nwse-resize" : "move") : S.bg.kind === "image" ? "grab" : "default"; return; }
-    if (drag.mode === "move") { drag.L.x = p.x - drag.ox; drag.L.y = p.y - drag.oy; }
+    if (drag.mode === "move") { let nx = p.x - drag.ox, ny = p.y - drag.oy;
+      if (e.shiftKey) { if (Math.abs(nx - drag.x0) > Math.abs(ny - drag.y0)) ny = drag.y0; else nx = drag.x0; }  // Shift: straight lines
+      if (S.snap && !e.altKey) { const s2 = snapMove(drag.L, nx, ny); nx = s2.x; ny = s2.y; S.snapLines = s2.lines; } else S.snapLines = [];
+      drag.L.x = nx; drag.L.y = ny; }
     else if (drag.mode === "scale") drag.L.scale = clamp(drag.s0 * Math.hypot(p.x - drag.L.x, p.y - drag.L.y) / Math.max(10, drag.d0), .15, 6);
     else if (drag.mode === "bg") { S.bg.x = clamp(drag.bx + (p.x - drag.sx) / W() * 100, -60, 60); S.bg.y = clamp(drag.by + (p.y - drag.sy) / H() * 100, -60, 60); }
     draw(); drag.moved = true;
   }
-  function onUp() { if (drag && drag.moved) { commit(); renderPanel(); } drag = null; }
+  function onUp() { S.snapLines = []; if (drag && drag.moved) { commit(); renderPanel(); } drag = null; draw(); }
 
   // ---------- library ----------
   function catOf(i) {
@@ -384,6 +440,7 @@
       <button type="button" class="ts-ib" data-act="up" data-id="${L.id}" title="Bring forward" aria-label="Bring forward">▲</button>
       <button type="button" class="ts-ib" data-act="down" data-id="${L.id}" title="Send back" aria-label="Send back">▼</button>
       <button type="button" class="ts-ib" data-act="hide" data-id="${L.id}" title="${L.hidden ? "Show" : "Hide"}" aria-label="${L.hidden ? "Show" : "Hide"}">${L.hidden ? "◌" : "●"}</button>
+      <button type="button" class="ts-ib" data-act="lock" data-id="${L.id}" title="${L.locked ? "Unlock" : "Lock (can't be moved on the picture)"}" aria-label="${L.locked ? "Unlock" : "Lock"}" aria-pressed="${!!L.locked}">${L.locked ? "🔒" : "🔓"}</button>
       <button type="button" class="ts-ib" data-act="dup" data-id="${L.id}" title="Duplicate" aria-label="Duplicate">⧉</button>
       <button type="button" class="ts-ib" data-act="del" data-id="${L.id}" title="Delete" aria-label="Delete">✕</button></div>`).join("")
       : `<p class="ts-hint">No layers yet. Add text, your photo or a highlight.</p>`;
@@ -397,7 +454,7 @@
       ${rng("bg.contrast", "Contrast", 50, 170, S.bg.contrast, "%")}${rng("bg.sat", "Colour", 0, 200, S.bg.sat, "%")}${rng("bg.vignette", "Vignette", 0, 90, S.bg.vignette, "%")}
       <div class="ts-row">${col("bg.tint", "Tint", S.bg.tint)}</div>${rng("bg.tintA", "Tint strength", 0, 70, S.bg.tintA, "%")}
       ${S.bg.kind === "image" ? `<div class="ts-row">${chk("bg.flip", "Flip", S.bg.flip)}</div>` : ""}
-      <p class="ts-hint">Click any layer on the picture to edit it. Drag to move, drag the blue corner to resize. Arrow keys nudge, Delete removes, Ctrl+Z undoes.</p>`; return; }
+      <p class="ts-hint">Click any layer on the picture to edit it. Drag to move, drag the blue corner to resize. Arrow keys nudge (Shift = bigger steps), Delete removes, Ctrl+Z undoes, Ctrl+] / Ctrl+[ bring to front or back. While dragging, layers snap to the middle, thirds and other layers (hold Alt to move freely, Shift to move in a straight line).</p>`; return; }
     let h = `<h3>${esc(label(L))}<span class="n">${L.type}</span></h3>`;
     if (L.type === "text") h += `<textarea data-k="text" rows="2" aria-label="Text">${esc(L.text)}</textarea>
       <p class="ts-hint">New line = new row. Put *stars* around words to highlight them.</p>
@@ -478,7 +535,14 @@
     </div>
     <div class="ts">
       <div>
+        <div class="ts-tools" role="toolbar" aria-label="Arrange">
+          <span class="lab">Align</span><span class="grp"><button type="button" data-act="al-l" title="Align left" aria-label="Align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/></svg></button><button type="button" data-act="al-c" title="Centre left to right" aria-label="Centre horizontally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="7" y="14" width="10" height="4" rx="1"/></svg></button><button type="button" data-act="al-r" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="8" height="4" rx="1"/></svg></button></span><span class="grp"><button type="button" data-act="al-t" title="Align top" aria-label="Align top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="8" rx="1"/></svg></button><button type="button" data-act="al-m" title="Centre top to bottom" aria-label="Centre vertically"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="7" width="4" height="10" rx="1"/></svg></button><button type="button" data-act="al-b" title="Align bottom" aria-label="Align bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="8" rx="1"/></svg></button></span><span class="grp"><button type="button" data-act="al-both" title="Centre on the picture" aria-label="Centre on the picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></span><span class="lab">Text</span><span class="grp"><button type="button" data-talign="left" title="Text lines left" aria-label="Text lines left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button type="button" data-talign="center" title="Text lines centred" aria-label="Text lines centred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button type="button" data-talign="right" title="Text lines right" aria-label="Text lines right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button></span><span class="lab">Order</span><span class="grp"><button type="button" data-act="front" title="Bring to front (Ctrl+])" aria-label="Bring to front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2" fill="currentColor"/><rect x="4" y="4" width="12" height="12" rx="2"/></svg></button><button type="button" data-act="back" title="Send to back (Ctrl+[)" aria-label="Send to back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg></button></span><span class="sp"></span>
+          <label><input type="checkbox" id="tsSnap" checked> Snap</label><label><input type="checkbox" id="tsGrid"> Thirds grid</label><label><input type="checkbox" id="tsSafe"> Safe area</label>
+        </div>
         <div class="ts-stage"><canvas width="1280" height="720" aria-label="Thumbnail preview, click a layer to edit"></canvas></div>
+        <div class="ts-mini"><figure><canvas data-mini="360"></canvas><figcaption>Phone (YouTube home)</figcaption></figure>
+          <figure><canvas data-mini="168"></canvas><figcaption>Up next / search, small</figcaption></figure>
+          <p class="ts-hint" style="max-width:260px">If the words are hard to read in the small one, make them bigger or use fewer words.</p></div>
         <div class="ts-row" style="margin-top:12px"><span class="note">Layout</span>
           <button type="button" class="ts-chip" data-tpl="left">Me left</button><button type="button" class="ts-chip" data-tpl="right">Me right</button>
           <button type="button" class="ts-chip" data-tpl="news">Breaking news</button><button type="button" class="ts-chip" data-tpl="number">Big number</button>
@@ -548,6 +612,10 @@
       if (b.dataset.cat) { S.lib.cat = b.dataset.cat; return renderLib(); }
       if (b.dataset.url) return useImage(b.dataset.url, false);
       if (b.dataset.ph) return useImage("/api/admin?action=photo&id=" + b.dataset.ph, true);
+      if (b.dataset.talign) { const L = selected(); if (!L || L.type !== "text") { toast("Select a text layer first"); return; } L.align = b.dataset.talign; commit(); return renderAll(); }
+      if (b.dataset.act === "front" || b.dataset.act === "back") { const L = selected(); if (!L) { toast("Select a layer first"); return; }
+        S.layers = S.layers.filter(l => l !== L); if (b.dataset.act === "front") S.layers.push(L); else S.layers.unshift(L); commit(); return renderAll(); }
+      if (b.dataset.act && b.dataset.act.startsWith("al-") && !selected()) { toast("Select a layer first"); return; }
       if (b.dataset.emo) { const L = selected(); if (L) { L.text = b.dataset.emo; commit(); renderAll(); } return; }
       if (b.dataset.lid && !b.dataset.act) { S.sel = b.dataset.lid; return renderAll(); }
       const act = b.dataset.act; if (!act) return;
@@ -558,6 +626,9 @@
       else if (act === "up" && i < S.layers.length - 1) S.layers.splice(i + 1, 0, S.layers.splice(i, 1)[0]);
       else if (act === "down" && i > 0) S.layers.splice(i - 1, 0, S.layers.splice(i, 1)[0]);
       else if (act === "hide") L.hidden = !L.hidden;
+      else if (act === "lock") L.locked = !L.locked;
+      else if (act === "al-both") { align(L, "c"); align(L, "m"); }
+      else if (act.startsWith("al-")) align(L, act.slice(3));
       else if (act === "dup" || act === "dupsel") { const c = JSON.parse(JSON.stringify(L)); c.id = uid(); c.x += 30; c.y += 30; S.layers.splice(i + 1, 0, c); S.sel = c.id; }
       else if (act === "del" || act === "delsel") { S.layers.splice(i, 1); if (S.sel === id) S.sel = null; }
       else if (act === "center") { L.x = W() / 2; L.y = H() / 2; }
@@ -574,12 +645,17 @@
       else if (e.key === "Delete" || e.key === "Backspace") { S.layers = S.layers.filter(l => l !== L); S.sel = null; commit(); return renderAll(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { e.preventDefault(); const c = JSON.parse(JSON.stringify(L)); c.id = uid(); c.x += 30; c.y += 30; S.layers.push(c); S.sel = c.id; commit(); return renderAll(); }
       else if (e.key === "Escape") { S.sel = null; return renderAll(); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key === "]" || e.key === "[")) { e.preventDefault(); S.layers = S.layers.filter(l => l !== L);
+        if (e.key === "]") S.layers.push(L); else S.layers.unshift(L); commit(); return renderAll(); }
       else return;
       e.preventDefault(); draw(); clearTimeout(el._k); el._k = setTimeout(commit, 400);
     });
     $(el, "#tsGameF").onsubmit = e => { e.preventDefault(); const v = $(el, "#tsGame").value.trim(); if (v) { S.lib.tab = "official"; S.lib.cat = "All"; loadLibrary(v); } };
     $(el, "#tsQ").oninput = e => { S.lib.q = e.target.value; renderLib(); };
     $(el, "#tsGuides").onchange = e => { S.guides = e.target.checked; draw(); };
+    $(el, "#tsSnap").onchange = e => { S.snap = e.target.checked; };
+    $(el, "#tsGrid").onchange = e => { S.grid = e.target.checked; draw(); };
+    $(el, "#tsSafe").onchange = e => { S.safe = e.target.checked; draw(); };
     const upload = (input, cut) => input.addEventListener("change", async () => { const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f);
       try { S.assets[u] = {img: await loadImg(u)}; } catch { input.value = ""; return toast("That file isn't a picture the browser can read"); }
       input.value = ""; if (cut) { const mode = S.lib.mode; S.lib.mode = "layer"; await useImage(u, true); S.lib.mode = mode; } else useImage(u, false); });
