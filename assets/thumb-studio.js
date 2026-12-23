@@ -19,7 +19,7 @@
     breaking: {name: "Breaking red", text: "#FFFFFF", alt: "#FFD400", hi: "#FF2D2D", stroke: "#000000", glow: "#FF2D2D"},
     clean: {name: "Clean", text: "#FFFFFF", alt: "#FFFFFF", hi: "#FFD400", stroke: "#000000", glow: "#FFFFFF"},
   };
-  const CATS = ["All", "Characters", "Locations", "Vehicles", "Action", "Key art", "Screenshots", "Web"];
+  const CATS = ["All", "Online", "Characters", "Locations", "Vehicles", "Action", "Key art", "Screenshots", "Web"];
   const EMOJI = ["🔥", "😱", "💰", "🚨", "👀", "💀", "🤯", "✅", "❌", "⭐", "🏆", "💥"];
   const $ = (root, sel) => root.querySelector(sel);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
