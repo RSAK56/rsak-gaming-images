@@ -477,7 +477,7 @@
       <section class="view" id="v-live">
         <div class="card" id="lvNow"><p class="note">Checking your stream…</p></div>
         <div class="card" id="lvKit" style="margin-top:16px"><h2>Tonight's go-live kit</h2>
-          <div class="kit-plan"><label for="lvPlan" class="note">What are you doing tonight? Write it in your own words: part number, missions, what you'll explore.</label>
+          <div class="kit-plan"><label for="lvPlan" class="note">What are you doing tonight? Write it in your own words: for the story, the part number and missions; for a join-anytime live (secrets hunt, 5-star challenge, free roam with viewers) just name the activity and no part number is used.</label>
             <textarea id="lvPlan" rows="3" placeholder="Part 7: taking Mattias' offer, exploring Vice City and Leonida, money methods, more missions, heading to Chapter 2"></textarea>
             <div class="kit-plan-row"><button class="btn btn-fire btn-sm" type="button" id="lvKitBtn">Make the kit for this plan</button><span class="note" id="lvKitStatus"></span></div></div>
           <div id="lvKitBody"><p class="note">Loading…</p></div></div>
@@ -968,8 +968,12 @@
       <p class="note" style="margin:-6px 0 10px">For: ${esc(K.phase || "")} · made ${when(K.made)}. Paste into YouTube Studio (and the Twitch title) before you go live.</p>
       <div class="kit"><div class="seo">${K.searches && K.searches.length ? `<div><b>People search</b><div class="chips">${K.searches.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>` : ""}
         ${(K.titles || []).map((t, i) => `<div class="row"><div><b>${i ? "Or" : "Title"}</b>${esc(t)}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(t)}">Copy</button></div>`).join("")}
+        ${K.hook ? `<div class="row"><div><b>Thumbnail text (Thumbnail Studio)</b>${esc(K.hook)}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(K.hook)}">Copy</button></div>` : ""}
         <div class="row"><div><b>Description</b>${esc(K.description || "")}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(K.description || "")}">Copy</button></div>
-        <div class="row"><div><b>Tags</b>${esc((K.tags || []).join(", "))}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc((K.tags || []).join(", "))}">Copy</button></div></div>
+        <div class="row"><div><b>Tags</b>${esc((K.tags || []).join(", "))}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc((K.tags || []).join(", "))}">Copy</button></div>
+        ${(K.questions || []).length ? `<div class="row"><div><b>Ask chat in the first 10 minutes</b>${(K.questions).map((q, i) => `${i + 1}. ${esc(q)}`).join("\n")}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(K.questions.join("\n"))}">Copy</button></div>` : ""}
+        ${K.poll && K.poll.question ? `<div class="row"><div><b>Live poll (YouTube Studio > Live chat > Poll)</b>${esc(K.poll.question)}\n${(K.poll.options || []).map(o => "• " + esc(o)).join("\n")}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc([K.poll.question, ...(K.poll.options || [])].join("\n"))}">Copy</button></div>` : ""}
+        ${K.pinned ? `<div class="row"><div><b>Pinned chat message (post it, then pin it)</b>${esc(K.pinned)}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(K.pinned)}">Copy</button></div>` : ""}</div>
         ${(K.refs || []).length ? `<div class="refs"><b class="note">Big videos on this right now</b>${K.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">▶ ${esc(r.title)} <span>${esc(r.channel)} · ${kn(r.views)} views</span></a>`).join("")}</div>` : ""}</div>`
       : `<p class="note">No kit yet. Write tonight's plan above and press the button (about 2 minutes).</p>`);
     const past = (LV.sessions || []).filter(x => x.ended_at);
