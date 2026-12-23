@@ -413,6 +413,12 @@
   .sc-peek-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .sc-back{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
   .kit-plan{display:grid;gap:8px;margin:4px 0 14px}
+  .lv-game{border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.15);font:inherit}
+  .lv-obj{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:340px;overflow:auto}
+  .lv-step{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}.lv-step input{margin-top:4px}
+  .lv-step span{display:grid;gap:2px}.lv-tonight{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  .lv-tonight ol{margin:6px 0 6px 18px;display:grid;gap:4px}.lv-tonight li span{display:block}.lv-yt{color:var(--cyan)}
+  .ph.anytime .dot{background:var(--cyan)}
   .kit-plan textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.15);resize:vertical}
   .kit-plan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
@@ -477,10 +483,22 @@
       <section class="view" id="v-live">
         <div class="card" id="lvNow"><p class="note">Checking your stream…</p></div>
         <div class="card" id="lvKit" style="margin-top:16px"><h2>Tonight's go-live kit</h2>
-          <div class="kit-plan"><label for="lvPlan" class="note">What are you doing tonight? Write it in your own words: for the story, the part number and missions; for a join-anytime live (secrets hunt, 5-star challenge, free roam with viewers) just name the activity and no part number is used.</label>
+          <div class="kit-plan"><div class="kit-plan-row"><label for="lvGame" class="note">Game</label><select id="lvGame" class="lv-game"></select>
+              <span class="note">Its game guide (Timelines) and its streams are linked: every stream ticks the steps it covered.</span></div>
+            <div id="lvObj" class="lv-obj"><p class="note">Loading the game guide…</p></div>
+            <label for="lvPlan" class="note">What are you doing tonight? Write it in your own words: for the story, the part number and missions; for a join-anytime live (secrets hunt, 5-star challenge, free roam with viewers) just name the activity and no part number is used.</label>
             <textarea id="lvPlan" rows="3" placeholder="Part 7: taking Mattias' offer, exploring Vice City and Leonida, money methods, more missions, heading to Chapter 2"></textarea>
-            <div class="kit-plan-row"><button class="btn btn-fire btn-sm" type="button" id="lvKitBtn">Make the kit for this plan</button><span class="note" id="lvKitStatus"></span></div></div>
+            <div class="kit-plan-row"><button class="btn btn-fire btn-sm" type="button" id="lvKitBtn">Make the kit</button><span class="note" id="lvKitStatus"></span></div></div>
           <div id="lvKitBody"><p class="note">Loading…</p></div></div>
+        <div class="card" id="lvYt" style="margin-top:16px"><h2>Where viewers leave <span class="sub">YouTube Analytics</span></h2>
+          <div id="lvYtBody"></div>
+          <details class="lv-conn"><summary class="note">Connect or reconnect YouTube Analytics (one time)</summary>
+          <ol class="lv-steps" style="margin:10px 0">
+            <li><a class="btn btn-fire btn-sm" target="_blank" rel="noopener" href="https://accounts.google.com/o/oauth2/v2/auth?client_id=620532513028-q1n24o5qine9fm16r4k2vf958n0nrro5.apps.googleusercontent.com&amp;redirect_uri=http%3A%2F%2Flocalhost&amp;response_type=code&amp;scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.upload+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.readonly+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyt-analytics.readonly&amp;access_type=offline&amp;prompt=consent&amp;include_granted_scopes=true">Sign in with YouTube</a> in the Chrome profile <b>rsakgaming56</b>, and pick the <b>RSAK Gaming</b> channel.</li>
+            <li>If Google says the app isn't verified: <b>Advanced</b> &gt; <b>Go to … (unsafe)</b>. It's our own app. Tick every box and press <b>Continue</b>.</li>
+            <li>The next page says "This site can't be reached". That's expected. Copy the whole address from the address bar (it starts with <code>http://localhost/?code=</code>).</li>
+            <li>Paste it here and press Save. It's used once and saved as a secret, never shown again.</li></ol>
+          <div class="kit-plan-row"><input id="lvYtCode" type="text" placeholder="http://localhost/?code=…" style="flex:1;min-width:220px" aria-label="Address after signing in"><button class="btn btn-fire btn-sm" type="button" id="lvYtSave">Save</button></div></details></div>
         <div class="card" id="lvKey" style="margin-top:16px" hidden><h2>Clip that hotkey <span class="sub">set once, works while you play</span></h2>
           <p class="note">One key press saves a mark: the 35 seconds before it plus 10 after become a Reel when the stream ends. Pick a key that none of your other OBS hotkeys use.</p>
           <ol class="lv-steps" style="margin:10px 0">
@@ -887,11 +905,12 @@
   // Go-live kit: start the job with tonight's plan, then follow it until the new kit is saved and show it.
   async function liveKit(btn) {
     const plan = $("lvPlan").value.trim(), st = $("lvKitStatus");
-    if (plan.length < 8) { toast("Write tonight's plan first (a sentence is enough)."); $("lvPlan").focus(); return; }
+    const steps = [...document.querySelectorAll("#lvObj input[data-step]:checked")].map(x => x.dataset.step), timeline = $("lvGame").value || "gta-6";
+    if (plan.length < 8 && !steps.length) { toast("Tick tonight's objectives or write tonight's plan (a sentence is enough)."); $("lvPlan").focus(); return; }
     btn.disabled = true; st.textContent = "Starting…";
     const before = (LV && LV.kit && LV.kit.made) || "";
     try {
-      const r = await fetch("/api/admin?action=guide-kit", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({plan})});
+      const r = await fetch("/api/admin?action=guide-kit", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({plan, timeline, steps})});
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Could not start it");
       const t0 = Date.now(), started = Date.parse(j.at) - 5000;
       while (Date.now() - t0 < 12 * 60e3) {
@@ -915,8 +934,38 @@
     } catch (e) { st.textContent = e.message; }
     btn.disabled = false;
   }
+  // Game guide on the Live page: pick the game, tick tonight's objectives (open story steps + join-anytime lives)
+  let lvTL = null, lvTLat = 0;
+  async function lvGuide(force) {
+    if (!lvTL || force || Date.now() - lvTLat > 5 * 60e3) {
+      try { const r = await fetch("/api/admin?action=timelines", {credentials: "same-origin", cache: "no-store"}); const j = await r.json(); if (r.ok) { lvTL = (j.games || []).filter(g => g.kind !== "channel" && g.status !== "archived"); lvTLat = Date.now(); } } catch {}
+    }
+    if (!lvTL) { $("lvObj").innerHTML = `<p class="note">Could not load the game guide.</p>`; return; }
+    const sel = $("lvGame"), K = (LV && LV.kit) || {};
+    const want = sel.value || store("rsakLvGame") || K.timeline || "gta-6";
+    if (sel.options.length !== lvTL.length) sel.innerHTML = lvTL.map(g => `<option value="${esc(g.id)}">${esc(g.short || g.name)}</option>`).join("");
+    sel.value = lvTL.some(g => g.id === want) ? want : (lvTL[0] || {}).id || "";
+    const g = lvTL.find(x => x.id === sel.value); if (!g) { $("lvObj").innerHTML = ""; return; }
+    const ticked = new Set([...document.querySelectorAll("#lvObj input[data-step]:checked")].map(x => x.dataset.step));
+    const pre = ticked.size ? ticked : new Set(K.timeline === g.id ? (K.steps || []).map(x => x.id) : []);
+    const cur = (g.phases || []).find(p => p.state === "current"), any = (g.phases || []).filter(p => p.state === "anytime");
+    const row = c => `<label class="lv-step"><input type="checkbox" data-step="${esc(c.id)}"${pre.has(c.id) ? " checked" : ""}><span><b>${esc(c.title)}</b>${c.why ? `<span class="note">${esc(c.why)}</span>` : ""}</span></label>`;
+    const todo = p => (p.checkpoints || []).filter(c => c.status === "todo");
+    const last = (g.streams || []).slice(-1)[0];
+    $("lvObj").innerHTML = `${last ? `<p class="note">Last stream: <a href="${esc(last.youtube)}" target="_blank" rel="noopener">${esc(last.title)}</a> (${esc(last.date)})</p>` : ""}
+      ${cur && todo(cur).length ? `<b class="note">Next in the story (${esc(cur.title)})</b>${todo(cur).map(row).join("")}` : `<p class="note">No open story steps: mark progress on the Timelines page.</p>`}
+      ${any.map(p => todo(p).length ? `<b class="note">${esc(p.title)}</b>${todo(p).map(row).join("")}` : "").join("")}`;
+  }
+  document.addEventListener("change", e => { if (e.target.id === "lvGame") { store("rsakLvGame", e.target.value); $("lvObj").innerHTML = ""; lvGuide(); } });
+  document.addEventListener("click", async e => { if (e.target.id !== "lvYtSave") return;
+    const v = $("lvYtCode").value.trim(); if (!/code=/.test(v)) { toast("Paste the whole address: it has code= in it."); return; }
+    e.target.disabled = true;
+    try { const r = await fetch("/api/admin?action=yt-connect", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code: v})});
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Didn't work");
+      $("lvYtCode").value = ""; toast("Saving the sign-in (about 30 seconds). Numbers arrive tonight."); }
+    catch (err) { toast(err.message); } e.target.disabled = false; });
   async function guideKit(btn) { if (btn) btn.disabled = true;
-    try { const r = await fetch("/api/admin?action=guide-kit", {method: "POST", credentials: "same-origin"}); toast(r.ok ? "Finding search phrases, top videos and SEO (2 to 3 minutes)." : "Could not start it"); }
+    try { const r = await fetch("/api/admin?action=guide-kit", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({timeline: tlSel})}); toast(r.ok ? "Finding search phrases, top videos and SEO (2 to 3 minutes)." : "Could not start it"); }
     catch { toast("No connection"); } if (btn) setTimeout(() => { btn.disabled = false; }, 60000); }
 
   // ---------- Live (scripts/live_watch.py + "Live stream watch" workflow) ----------
@@ -965,7 +1014,9 @@
     const K = LV.kit;
     if (K && K.plan && !$("lvPlan").value && document.activeElement !== $("lvPlan")) $("lvPlan").value = K.plan;
     $("lvKitBody").innerHTML = (K ? `
-      <p class="note" style="margin:-6px 0 10px">For: ${esc(K.phase || "")} · made ${when(K.made)}. Paste into YouTube Studio (and the Twitch title) before you go live.</p>
+      <p class="note" style="margin:-6px 0 10px">${esc(K.game || "GTA 6")} · for: ${esc(K.phase || "")} · made ${when(K.made)}. Paste into YouTube Studio (and the Twitch title) before you go live.</p>
+      ${(K.objectives || []).length ? `<div class="lv-tonight"><b>Tonight's objectives (from the game guide)</b><ol>${K.objectives.map(o => `<li><b>${esc(o.title)}</b>${(o.how || []).length ? `<span class="note">${o.how.map(esc).join(" · ")}</span>` : ""}</li>`).join("")}</ol>
+        <span class="note">When the stream ends, these are ticked done in the game guide with the stream's link, and the next steps are planned.</span></div>` : ""}
       <div class="kit"><div class="seo">${K.searches && K.searches.length ? `<div><b>People search</b><div class="chips">${K.searches.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>` : ""}
         ${(K.titles || []).map((t, i) => `<div class="row"><div><b>${i ? "Or" : "Title"}</b>${esc(t)}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(t)}">Copy</button></div>`).join("")}
         ${K.hook ? `<div class="row"><div><b>Thumbnail text (Thumbnail Studio)</b>${esc(K.hook)}</div><button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(K.hook)}">Copy</button></div>` : ""}
@@ -980,10 +1031,19 @@
     $("lvPast").innerHTML = past.length ? past.map(x => {
       const dur = x.ended_at && x.started_at ? hms((new Date(x.ended_at) - new Date(x.started_at)) / 1000) : "";
       const reels = x.reels === "waiting" ? `<span class="pill off-p">Needs the recording in Drive</span>` : x.reels ? `<a class="pill on-p" href="${esc(x.reels)}" target="_blank" rel="noopener">Reels being made</a>` : `<span class="pill off-p">Not cut yet</span>`;
-      return `<div class="lv-row"><div class="tx"><b>${esc(x.title || x.id)}</b><span class="note">${when(x.started_at)} · ${dur} · peak ${x.peak || 0} · ${(x.marks || []).length} marks</span>
+      const a = (LV.stream_stats || {})[x.id] || null;
+      const yt = a ? `<span class="note lv-yt">${a.views} views · watched ${a.avg_minutes} min on average (${a.avg_percent}%) · ${a.comments} comments${a.half_gone_at != null ? ` · half gone by ${hms(a.half_gone_at * 60)}` : ""}${(a.leave_at || []).length ? ` · most leave at ${a.leave_at.map(m => hms(m * 60)).join(", ")}` : ""}</span>` : "";
+      return `<div class="lv-row"><div class="tx"><b>${esc(x.title || x.id)}</b><span class="note">${when(x.started_at)} · ${dur} · peak ${x.peak || 0} watching · ${(x.marks || []).length} marks</span>${yt}
         ${(x.marks || []).length ? `<span class="note">Marks (find them in the replay): ${x.marks.map(m => hms(m)).join(", ")}</span>` : ""}</div>
         ${x.story ? `<span class="pill on-p">Story</span>` : ""}${reels}${x.youtube ? `<a class="btn btn-ghost btn-sm" href="${esc(x.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ""}</div>`; }).join("")
       : `<p class="note">Your finished streams show up here with their marks and Reels.</p>`;
+    const SS = Object.entries(LV.stream_stats || {}).map(([id, v]) => ({id, ...v})).sort((p, q) => (q.checked || "").localeCompare(p.checked || ""));
+    $("lvYtBody").innerHTML = SS.length ? `<p class="note">Updated every night. The minutes are in the stream replay (hours:minutes:seconds).</p>` + SS.slice(0, 8).map(a =>
+      `<div class="lv-row"><div class="tx"><b>${esc(a.title || a.id)}</b><span class="note">${a.views} views · ${a.watch_hours} watch hours · average ${a.avg_minutes} min of ${a.minutes || "?"} (${a.avg_percent}%) · peak ${a.peak || 0} watching</span>
+        <span class="note">${a.half_gone_at != null ? `Half the viewers gone by <b>${hms(a.half_gone_at * 60)}</b>. ` : ""}${(a.leave_at || []).length ? `Biggest drops at <b>${a.leave_at.map(m => hms(m * 60)).join(", ")}</b>: check what happened there in the replay.` : ""}</span></div>
+        <a class="btn btn-ghost btn-sm" href="https://www.youtube.com/watch?v=${esc(a.id)}" target="_blank" rel="noopener">Replay</a></div>`).join("")
+      : `<p class="note">Not connected yet, or no numbers yet. Connect below once; numbers arrive the next night (00:03).</p>`;
+    lvGuide();
     $("lvRuns").innerHTML = (LV.runs || []).length ? `<p class="note" style="margin-bottom:6px">Recent checks</p>` + LV.runs.map(r => `<div class="lv-row" style="padding:6px 0"><span class="note" style="flex:1">${when(r.at)}</span>
       <span class="pill ${r.conclusion === "success" ? "on-p" : r.conclusion ? "off-p" : ""}">${esc(r.conclusion || r.status)}</span><a class="note" href="${esc(r.url)}" target="_blank" rel="noopener">log</a></div>`).join("") : "";
   }
@@ -1150,7 +1210,7 @@
     const busy = tlBusy[g.id];
     let firstTodo = true;
     const step = c => {  // c.refs / c.seo come from the daily guide kit (scripts/guide_kit.py)
-      if (c.status !== "todo") return `<div class="cp fin${c.status === "skipped" ? " sk" : ""}"><span class="st">${c.status === "done" ? "Done" : "Skipped"}${c.pending ? " · saving" : ""}</span><b>${esc(c.title)}</b>${c.note ? `<span class="note">${esc(c.note)}</span>` : ""}</div>`;
+      if (c.status !== "todo") return `<div class="cp fin${c.status === "skipped" ? " sk" : ""}"><span class="st">${c.status === "done" ? "Done" : "Skipped"}${c.pending ? " · saving" : ""}</span><b>${esc(c.title)}</b>${c.note ? `<span class="note">${esc(c.note).replace(/(https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11})/g, '<a href="$1" target="_blank" rel="noopener">watch the stream</a>')}</span>` : ""}</div>`;
       const nx = firstTodo; firstTodo = false;
       return `<article class="cp${nx ? " next" : ""}" data-c="${esc(c.id)}">
         <div class="hd"><b>${esc(c.title)}</b><span class="meta"><span class="chip t-${esc(c.type)}">${TYPES[c.type] || esc(c.type)}</span>${c.est ? `<span class="chip">${esc(c.est)}</span>` : ""}${c.needs && c.needs !== "None" ? `<span class="chip">Needs: ${esc(c.needs)}</span>` : ""}</span></div>
@@ -1181,9 +1241,12 @@
       <form class="tl-prog" id="tlProg"><label for="tlProgIn">Where I am in the game (the plan only asks for what fits this)</label>
         <input id="tlProgIn" type="text" maxlength="200" value="${esc(g.progress || "")}"><button class="btn btn-ghost btn-sm" type="submit"${busy ? " disabled" : ""}>Update progress</button></form>
       <div class="tl-acts"><button class="btn btn-ghost btn-sm" type="button" id="tlRefresh"${busy ? " disabled" : ""}>Refresh open steps with latest trends</button>
-        ${g.id === "gta-6" ? `<button class="btn btn-ghost btn-sm" type="button" id="tlKit">Find top videos + SEO for open steps</button>` : ""}
+        ${g.kind !== "channel" ? `<button class="btn btn-ghost btn-sm" type="button" id="tlKit">Find top videos + SEO for open steps</button>` : ""}
         <button class="btn btn-ghost btn-sm" type="button" id="tlArchive">${g.status === "archived" ? "Unarchive" : "Archive"}</button></div>
       <div class="route">${phases}</div>
+      ${(g.streams || []).length ? `<details class="tl-streams"><summary><b>Streams of this game (${g.streams.length})</b> <span class="note">linked automatically when each stream ends</span></summary>
+        ${g.streams.slice().reverse().slice(0, 40).map(x => `<div class="lv-row"><div class="tx"><a href="${esc(x.youtube)}" target="_blank" rel="noopener">${esc(x.title || x.id)}</a>
+          <span class="note">${esc(x.date || "")} · ${x.minutes || "?"} min · peak ${x.peak || 0}${(x.steps || []).length ? ` · ticked ${x.steps.length} step(s)` : ""}</span></div></div>`).join("")}</details>` : ""}
       <div class="tl-foot">${log ? `<b>Latest</b>${log}` : ""}${src ? `<b>Sources</b>${src}` : ""}</div></div>`;
   }
   async function tlSend(body, label) {
