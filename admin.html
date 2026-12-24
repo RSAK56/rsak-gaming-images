@@ -293,7 +293,9 @@
   .tl-foot { color: var(--dim); font-size: 13px; line-height: 1.6; }
   .tl-foot a { word-break: break-all; }
   @media (max-width: 640px) { .route { padding-left: 26px; } .ph > .dot { left: -24px; } .route::before { left: 7px; } .tl-hero h2 { font-size: 21px; } }
+  .ov-h { font: 700 18px var(--display); margin: 22px 0 10px; }
   /* scripts + composer */
+  .sc-pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.sc-pager [aria-current]{background:var(--fire,#f0743a);color:#fff}
   .split { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: start; }
   .split > .col { display: grid; gap: 16px; min-width: 0; }
   @media (max-width: 1240px) { .split { grid-template-columns: minmax(0, 1fr); } }
@@ -379,7 +381,9 @@
   .kit-row .cnt { font-size: 12px; color: var(--dim); font-weight: 400; }
   .kit-title { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
   .kit-title span { flex: 1; }
-  .kit-box { width: 100%; min-height: 160px; resize: vertical; background: rgba(255, 255, 255, .03); color: var(--bone);
+  details.kit { display: block; min-width: 0; max-width: 100%; overflow: hidden; } details.kit > * { min-width: 0; }
+  .kit-row > div, .kit-title span { min-width: 0; overflow-wrap: anywhere; }
+  .kit-box { box-sizing: border-box; max-width: 100%; width: 100%; min-height: 160px; resize: vertical; background: rgba(255, 255, 255, .03); color: var(--bone);
     border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
   .kit-music { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .kit-track { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
@@ -449,7 +453,6 @@
     <button class="nav" data-v="thumbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Thumbnails</button>
     <button class="nav" data-v="issues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Issues<span class="nav-badge" id="issBadge" hidden></span></button>
     <button class="nav" data-v="timelines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h4a4 4 0 0 1 4 4v1M16 14v1a4 4 0 0 1-4 4H8"/></svg>Game timelines</button>
-    <button class="nav" data-v="audience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/></svg>Audience</button>
     <button class="nav" data-v="revenue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6.5c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 10 2.4 10 7.2 0 2.1-2 3.5-5 3.5-2.5 0-4.4-.8-5.5-2.5"/></svg>Revenue</button>
     <button class="nav" data-v="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>Website</button>
     <button class="nav" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Data sources</button>
@@ -470,6 +473,9 @@
     <main>
       <section class="view on" id="v-overview">
         <div class="grid kpis" id="kpis"></div>
+        <h2 class="ov-h">Audience</h2>
+        <div class="grid kpis" id="aud"></div>
+        <div class="card"><h2>Followers growth <span class="sub">one point per day</span></h2><div id="growth"></div></div>
         <div class="grid two">
           <div class="card" style="--d:.1s"><h2>Posting activity <span class="sub">last 30 days</span></h2><div id="activity"></div></div>
           <div class="card" style="--d:.15s"><h2>Monetization progress</h2><div id="goals"></div></div>
@@ -622,10 +628,6 @@
         </div>
         <div id="tlBody"><div class="card"><p class="note">Loading your timelines…</p></div></div>
       </section>
-      <section class="view" id="v-audience">
-        <div class="grid kpis" id="aud"></div>
-        <div class="card"><h2>Growth <span class="sub">one point per day</span></h2><div id="growth"></div></div>
-      </section>
 
       <section class="view" id="v-revenue">
         <div class="grid kpis" id="rev"></div>
@@ -711,10 +713,10 @@
   const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2600); };
 
   // navigation
-  const titles = {overview: "Overview", live: "Live", content: "Content", drafts: "Drafts", scripts: "Video scripts", thumbs: "Thumbnails", timelines: "Game timelines", issues: "Issues", audience: "Audience", revenue: "Revenue", website: "Website", settings: "Data sources"};
+  const titles = {overview: "Overview", live: "Live", content: "Content", drafts: "Drafts", scripts: "Video scripts", thumbs: "Thumbnails", timelines: "Game timelines", issues: "Issues", revenue: "Revenue", website: "Website", settings: "Data sources"};
   // Every section has its own address (/admin/<section>); the whole app needs the sign-in cookie, and every API call checks it.
-  const SLUG = {overview: "overview", live: "live", content: "content", drafts: "drafts", scripts: "video-scripts", thumbs: "thumbnails", timelines: "game-timelines", issues: "issues", audience: "audience", revenue: "revenue", website: "website", settings: "data-sources"};
-  const fromPath = () => { const slug = location.pathname.replace(/^\/admin\/?/, "").split("/")[0]; return Object.keys(SLUG).find(k => SLUG[k] === slug) || null; };
+  const SLUG = {overview: "overview", live: "live", content: "content", drafts: "drafts", scripts: "video-scripts", thumbs: "thumbnails", timelines: "game-timelines", issues: "issues", revenue: "revenue", website: "website", settings: "data-sources"};
+  const fromPath = () => { const slug = location.pathname.replace(/^\/admin\/?/, "").split("/")[0]; if (slug === "audience") return "overview"; return Object.keys(SLUG).find(k => SLUG[k] === slug) || null; };
   const onEnter = v => { if (v === "live") loadLive(); if (v === "scripts") loadMusic(); if (v === "timelines") loadTimelines(); if (v === "drafts") { loadAgents(); loadKits(); } if (v === "issues") loadIssues();
     if (v === "thumbs" && !studioReady) studio({}); };
   function go(v, o = {}) {
@@ -1599,6 +1601,27 @@
       ${pts.map(([x, y], i) => series[i][1] ? `<circle class="dot" cx="${x}" cy="${y}" r="3.5"><title>${series[i][0]}: ${series[i][1]}</title></circle>` : "").join("")}</svg>`;
   }
 
+  // 24 Dec: older scripts load on demand (10 per page, or one by number) so every script can be recorded any time
+  const scBusy = {};
+  async function scFetch(q) {
+    const key = JSON.stringify(q); if (scBusy[key]) return; scBusy[key] = 1;
+    try { const r = await fetch(`/api/admin?action=scripts-page&${q.issue ? "issue=" + q.issue : "page=" + q.page}`, {credentials: "same-origin"});
+      const j = await r.json(); if (!r.ok) return;
+      window.SCT = j.total || window.SCT || 0;
+      const have = new Set((window.SCX || []).map(x => x.issue)); window.SCX = (window.SCX || []).concat((j.scripts || []).filter(x => !have.has(x.issue)));
+      if (typeof D !== "undefined" && D) render();
+    } catch {}
+  }
+  // The footage line of a section links to the matching official video, else a YouTube search for it
+  function footFor(sc, x) {
+    const words = s => new Set(String(s || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []);
+    const want = words(x.title + " " + (x.show || "")), stop = new Set(["the", "and", "official", "trailer", "gameplay", "clips", "game", "awards", "your", "news"]);
+    let best = null, score = 0;
+    (sc.footage || []).forEach(f => { const n = [...words(f.title)].filter(w => want.has(w) && !stop.has(w)).length; if (n > score) { score = n; best = f; } });
+    if (best) return {url: best.url, label: best.official ? "official video" : best.channel + ", check the channel first"};
+    const q = String(x.show || x.title).replace(/^your gameplay:\s*/i, "").replace(/\b(clips|footage)\b/gi, "").trim();
+    return {url: "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " official trailer"), label: "search on YouTube"};
+  }
   function render() {
     const d = D, yt = d.youtube || {}, fol = (d.meta && d.meta.followers) || {}, H = d.history || [];
     const views = d.posts.reduce((a, p) => a + (p.views || 0), 0);
@@ -1692,8 +1715,12 @@
       <div class="tx"><b>${esc(t.title)}</b><span>${esc(t.game)} · ${esc(t.source)}</span></div></a>`).join("") || `<p class="note">Topics refresh after every news collection.</p>`;
 
     // daily video scripts
-    const S = d.scripts || [];
+    const SX = window.SCX || [];
+    const S = [...(d.scripts || []), ...SX.filter(x => !(d.scripts || []).some(y => y.issue === x.issue))]
+      .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.issue - a.issue);
     const pick = +(new URLSearchParams(location.search).get("open") || 0);
+    if (pick && !S.some(x => x.issue === pick)) scFetch({issue: pick});
+    if (!window.SCT) scFetch({page: 0});
     const sc = (pick && S.find(x => x.issue === pick)) || S[0];
     const older = sc && S[0] && sc.issue !== S[0].issue;
     const typed = $("ytLink") ? $("ytLink").value : "", typing = document.activeElement && document.activeElement.id === "ytLink";
@@ -1722,7 +1749,7 @@
         : `<button class="btn btn-ghost btn-sm" type="button" id="langMake">Make Roman Urdu version</button><span class="note">Takes about a minute. Then switch the whole script or single parts.</span>`}</div>
       ${kitHtml(sc)}
       <div class="sc-sec"><h3>Hook (first 10 seconds) ${lngBtn(sc, "hook")}<button class="btn btn-ghost btn-sm" type="button" data-tp="0">Prompt</button></h3><div class="sc-say">${esc(T(sc, "hook"))}</div></div>
-      ${sc.sections.map((x, k) => `<div class="sc-sec"><h3>${k + 1}. ${esc(x.title)} ${lngBtn(sc, k + 1)}<button class="btn btn-ghost btn-sm" type="button" data-tp="${k + 1}">Prompt</button></h3><div class="sc-show">🎥 ${esc(x.show || "")}</div>
+      ${sc.sections.map((x, k) => `<div class="sc-sec"><h3>${k + 1}. ${esc(x.title)} ${lngBtn(sc, k + 1)}<button class="btn btn-ghost btn-sm" type="button" data-tp="${k + 1}">Prompt</button></h3><div class="sc-show">🎥 ${(() => { const f = footFor(sc, x); return `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(x.show || "Find footage")}</a> <span class="note">${esc(f.label)}</span>`; })()}${(x.sources || []).length ? ` · ${x.sources.slice(0, 3).map((u, i) => `<a class="note" href="${esc(u)}" target="_blank" rel="noopener">source ${i + 1}</a>`).join(" ")}` : ""}</div>
         <div class="sc-say">${esc(T(sc, k + 1))}</div>
         ${takesFor(sc, k).length ? `<div class="sc-take">${takesFor(sc, k).map(q => `<label><input type="checkbox"><span><b>Your take:</b> ${esc(q)}</span></label>`).join("")}</div>` : ""}</div>`).join("")}
       <div class="sc-sec"><h3>Ask your viewers</h3>${(isUr(sc, "outro") && (sc.viewer_questions_ur || []).length ? sc.viewer_questions_ur : sc.viewer_questions).map(q => `<p>💬 ${esc(q)}</p>`).join("")}</div>
@@ -1764,7 +1791,11 @@
       const txt = [T(sc, "hook"), ...sc.sections.map((x, k) => x.title.toUpperCase() + "\n" + T(sc, k + 1) + takesFor(sc, k).map(q => "\nYOUR TAKE: " + q).join("")), T(sc, "outro")].join("\n\n");
       try { await navigator.clipboard.writeText(txt); toast("Script copied"); } catch { toast("Copy failed"); }
     };
-    $("scriptList").innerHTML = S.filter(x => !sc || x.issue !== sc.issue).map((x, i) => `<details class="sc-old"${x.issue === +(window.scOpenRow || 0) ? " open" : ""} data-row="${x.issue}">
+    const SP = 10, pg = window.SCPG || 0, total = Math.max(window.SCT || 0, S.length), pages = Math.ceil(total / SP);
+    const pageItems = S.slice(pg * SP, pg * SP + SP);
+    if (pageItems.length < SP && S.length < total) scFetch({page: pg});
+    const pager = pages > 1 ? `<div class="sc-pager">${Array.from({length: pages}, (_, i) => `<button class="btn btn-ghost btn-sm" type="button" data-scpg="${i}"${i === pg ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("")}<span class="note">${total} scripts</span></div>` : "";
+    $("scriptList").innerHTML = pager + pageItems.map((x, i) => `<details class="sc-old"${x.issue === +(window.scOpenRow || 0) ? " open" : ""} data-row="${x.issue}">
       <summary class="item"><div class="tx"><b>${esc(x.titles[0] || x.topic)}</b>
         <span>${esc(x.date)} · ${x.kind === "game" ? "Your review" : "News roundup"} · about ${x.minutes || 5} min${x.issue === (S[0] || {}).issue ? " · today's" : ""}</span></div>
         <span class="tag ${x.youtube ? "t" : ""}">${x.youtube ? "Recorded" + ((x.clips || []).length ? ", " + x.clips.length + " clips" : "") : "Not recorded"}</span></summary>
@@ -1776,8 +1807,9 @@
           <button class="btn btn-ghost btn-sm" type="button" data-scprompt="${x.issue}">Teleprompter</button>
           <a class="btn btn-ghost btn-sm" href="${esc(x.url)}" target="_blank" rel="noopener">On GitHub</a></div>
       </div></details>`).join("")
-      || `<p class="note">Earlier scripts show up here.</p>`;
+      + (pages > 1 ? pager : "") || `<p class="note">Earlier scripts show up here.</p>`;
     $("scriptList").onclick = e => {
+      const g = e.target.closest("[data-scpg]"); if (g) { window.SCPG = +g.dataset.scpg; render(); $("scriptList").scrollIntoView({block: "start"}); return; }
       const p = e.target.closest("[data-scprompt]"); if (p) { const x = S.find(y => y.issue === +p.dataset.scprompt); if (x) openPrompter(x, null); return; }
     };
     $("scriptList").ontoggle = null;
