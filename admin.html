@@ -293,6 +293,8 @@
   .tl-foot { color: var(--dim); font-size: 13px; line-height: 1.6; }
   .tl-foot a { word-break: break-all; }
   @media (max-width: 640px) { .route { padding-left: 26px; } .ph > .dot { left: -24px; } .route::before { left: 7px; } .tl-hero h2 { font-size: 21px; } }
+  .ai-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+  .ai-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .ai-bar i { display: block; height: 100%; border-radius: 99px; }
   .ov-h { font: 700 18px var(--display); margin: 22px 0 10px; }
   /* scripts + composer */
   .sc-pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.sc-pager [aria-current]{background:var(--fire,#f0743a);color:#fff}
@@ -479,6 +481,7 @@
         <div class="grid two">
           <div class="card" style="--d:.1s"><h2>Posting activity <span class="sub">last 30 days</span></h2><div id="activity"></div></div>
           <div class="card" style="--d:.15s"><h2>Monetization progress</h2><div id="goals"></div></div>
+          <div class="card" style="--d:.2s"><h2>AI allowance today <span class="sub">free Gemini, resets 13:00 PKT</span></h2><div id="aiUse"></div></div>
         </div>
         <div class="grid two">
           <div class="card" style="--d:.2s"><h2>Which formats get the most views</h2><div id="formats"></div><p class="note" id="fmtnote"></p></div>
@@ -1647,6 +1650,18 @@
     const goals = goal("YouTube fan funding: subscribers", yt.subscribers, rv.fan_funding_subs_needed, COL[0]) +
       goal("YouTube ads: subscribers", yt.subscribers, rv.subs_needed, COL[1]) +
       goal("YouTube ads: Shorts views in 90 days", yt.views, rv.shorts_views_90d_needed, COL[2]);
+    { // 25 Dec: the daily free Gemini allowance, per model and per job
+      const A = d.ai || {}, days = Object.keys(A).filter(k => !k.startsWith("_")).sort(), day = days[days.length - 1], U = A[day] || {}, C = A._caps || {};
+      const NAMES = {live_kit: "Go-live kit", secrets: "Secrets research", stream_clips: "Picking stream clips", seo_steps: "Guide step SEO", captions: "News and post captions",
+        memes: "Memes", hooks: "Post hooks", timeline: "Game timelines", urdu: "Roman Urdu scripts", check_library_audit: "Picture checks (library)", check_footage: "Stream frame checks",
+        check_screens: "PS5 screenshot checks", check_official: "Official picture checks", check_clips: "Clip safety checks", check_pictures: "Other picture checks", images: "AI images", other: "Other"};
+      const bar = (n, c) => { const p = c ? Math.min(100, Math.round(n / c * 100)) : 0; return `<span class="ai-bar"><i style="width:${p}%;background:${p >= 90 ? "var(--fire,#f0743a)" : "var(--cyan)"}"></i></span>`; };
+      const models = Object.entries(C.models || {}).filter(([m]) => !m.startsWith("_") && ((U.models || {})[m] || m !== "gemini-3.1-flash-lite"));
+      $("aiUse").innerHTML = !day ? `<p class="note">No AI use recorded yet: numbers appear after the next run.</p>` :
+        `<p class="note">${esc(day)} (Pacific day). Strong model only for the live kit, secrets research and stream clips; everything else uses Flash-Lite.</p>` +
+        models.map(([m, c]) => `<div class="ai-row"><b>${esc(m.replace("gemini-", "Gemini "))}</b>${bar((U.models || {})[m] || 0, c)}<span class="note">${(U.models || {})[m] || 0} / ${c}</span></div>`).join("") +
+        `<details><summary class="note">By job</summary>${Object.entries(C.jobs || {}).filter(([j]) => (U.jobs || {})[j]).map(([j, v]) => `<div class="ai-row"><span>${esc(NAMES[j] || j)}</span>${bar(U.jobs[j], v.cap)}<span class="note">${U.jobs[j]} / ${v.cap}</span></div>`).join("") || `<p class="note">Nothing yet today.</p>`}</details>`;
+    }
     $("goals").innerHTML = goals + `<p class="note">Instagram monetization unlocks with more followers ("established presence").</p>`;
     $("ypp").innerHTML = goals + `<p class="note">From 1 Feb 2027 the ads tier needs 8,000 watch hours or 20M Shorts views.</p>`;
 
