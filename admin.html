@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;700&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;700;900&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Anton&display=swap" rel="stylesheet">
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
   :root {
@@ -427,6 +427,82 @@
   .ph.anytime .dot{background:var(--cyan)}
   .kit-plan textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.15);resize:vertical}
   .kit-plan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  /* ===== 26 Dec: console theme (D. Console style). Overrides only, every feature unchanged ===== */
+  :root { --void: #030409; --deck: #0a0c16; --deck2: #11142a; --line: rgba(236, 239, 246, .07); --line2: rgba(236, 239, 246, .14);
+    --dim: #8a93ad; --mute: #7a83a0; --mono: "JetBrains Mono", ui-monospace, monospace; --rail: 52px; --panel: 228px; --side: 300px; }
+  body { font-size: 14px; } body::before { display: none; }
+  h1 { font-family: var(--display); font-weight: 300; }
+  .card { background: var(--deck); border: 1px solid var(--line); border-radius: 18px; box-shadow: none; }
+  .card h2 { font: 500 14px var(--body); letter-spacing: 0; }
+  .kpi::after { display: none; } .kpi strong { font-weight: 300; }
+  .btn-fire { background: var(--fire); color: #030409; box-shadow: none; font-weight: 600; }
+  .btn-fire:hover { background: #ff8c3a; }
+  .btn-ghost { background: transparent; border: 1px solid var(--line2); color: #c3c9da; }
+  .mono { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  /* shell: icon rail + section panel */
+  .side { width: var(--side); background: transparent; border: 0; backdrop-filter: none; padding: 10px; flex-direction: row; gap: 10px; }
+  .side .rail { flex: 0 0 var(--rail); display: flex; flex-direction: column; gap: 10px; }
+  .side .rail .box { background: var(--deck); border: 1px solid var(--line); border-radius: 16px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .side .rail .box.grow { flex: 1; justify-content: flex-end; padding-bottom: 16px; }
+  .side .rail .vert { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10px var(--mono); letter-spacing: .2em; color: var(--mute); }
+  .side .rail img { width: 32px; height: 32px; border-radius: 10px; }
+  .side .rail .nav { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 10px; }
+  .side .rail .nav.on { background: var(--deck2); } .side .rail .nav.on::before { display: none; } .side .rail .nav svg { width: 17px; height: 17px; }
+  .side .panel { flex: 1; min-width: 0; background: var(--deck); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  .side .ws { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--deck2); margin-bottom: 8px; }
+  .side .ws b { display: block; font-weight: 600; font-size: 14px; } .side .ws span { color: var(--mute); font-size: 11px; }
+  .side .ws i { width: 30px; height: 30px; border-radius: 9px; background: var(--fire); color: #030409; font: 600 14px var(--body); font-style: normal; display: grid; place-items: center; flex: none; }
+  .side .find { display: flex; align-items: center; gap: 8px; background: var(--deck2); border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; }
+  .side .find input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--bone); font: inherit; outline: none; }
+  .side .find kbd { font: 500 10px var(--mono); color: var(--mute); border: 1px solid var(--line2); border-radius: 5px; padding: 1px 5px; }
+  .side .sec { padding: 12px 8px 6px; }
+  .side .panel .nav { padding: 8px 10px; border-radius: 9px; font-size: 13.5px; gap: 10px; color: #aab2c8; }
+  .side .panel .nav svg { width: 15px; height: 15px; opacity: .8; }
+  .side .panel .nav.on { background: var(--deck2); color: var(--bone); } .side .panel .nav.on::before { display: none; }
+  .side .panel .nav[hidden] { display: none; }
+  .side .runs div { display: flex; justify-content: space-between; padding: 6px 10px; color: #aab2c8; font-size: 13px; }
+  .side .runs b { font: 500 12px var(--mono); color: var(--mute); }
+  .side .foot { margin-top: auto; padding-top: 10px; }
+  .wrap { margin-left: var(--side); }
+  .top { background: transparent; backdrop-filter: none; border: 0; padding: 22px clamp(16px, 2.4vw, 26px) 4px; align-items: flex-end; flex-wrap: wrap; }
+  .top .tt { display: flex; flex-direction: column; gap: 4px; }
+  .top h1 { font: 300 30px/1.1 var(--display); letter-spacing: -.02em; }
+  .top .when { color: var(--dim); font-size: 13px; }
+  main { padding: 14px clamp(16px, 2.4vw, 26px) 26px; gap: 12px; }
+  @media (max-width: 900px) { .side { width: min(300px, 92vw); background: var(--void); } .wrap { margin-left: 0; }
+    .top h1 { font-size: 24px; } .runs-hero .big, .dots { flex: 1 1 100%; } .runs-hero .num { font-size: 48px; }
+    .tbl-h, .tbl-r { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } .tbl-h span:last-child, .tbl-r .st { display: none; }
+    .dots .col { width: 4px; } .dots .col i { width: 4px; height: 4px; } }
+  /* overview: runs today + posts + needs you */
+  .runs-hero { display: flex; flex-wrap: wrap; gap: 18px; }
+  .runs-hero .big { flex: 0 0 210px; display: flex; flex-direction: column; gap: 10px; }
+  .runs-hero .num { font: 300 64px/1 var(--display); letter-spacing: -.03em; }
+  .runs-hero .kv { display: flex; justify-content: space-between; } .runs-hero .kv span:last-child { font-family: var(--mono); }
+  .runs-hero .kv:first-of-type { border-top: 1px solid var(--line); padding-top: 10px; }
+  .chip { font: 500 11px var(--mono); border-radius: 99px; padding: 2px 8px; background: var(--fire); color: #030409; }
+  .dots { flex: 1 1 420px; min-width: 0; background: #070811; border-radius: 14px; padding: 18px 14px 8px; }
+  .dots .plot { height: 180px; display: flex; align-items: flex-end; justify-content: space-between; position: relative; }
+  .dots .col { display: flex; flex-direction: column-reverse; gap: 3px; width: 6px; align-items: center; }
+  .dots .col i { width: 5px; height: 5px; border-radius: 50%; background: var(--bone); }
+  .dots .col i.s { background: transparent; box-shadow: inset 0 0 0 1px #3a4160; } .dots .col i.f { background: var(--ember); } .dots .col i.a { background: var(--fire); }
+  .dots .now { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fire); }
+  .dots .now span { position: absolute; top: -12px; left: 0; transform: translateX(-50%); white-space: nowrap; background: var(--fire); color: #030409; font: 500 10px var(--mono); border-radius: 99px; padding: 1px 7px; }
+  .dots .ax { display: flex; justify-content: space-between; font: 400 10px var(--mono); color: var(--mute); margin-top: 6px; }
+  .legend-m { font: 500 10px var(--mono); letter-spacing: .1em; color: var(--mute); display: flex; gap: 12px; flex-wrap: wrap; }
+  .tip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--deck2); border-radius: 12px; padding: 10px 12px; margin-top: 14px; color: #aab2c8; }
+  .tip > i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 122, 26, .18); color: var(--fire); display: grid; place-items: center; font-style: normal; flex: none; }
+  .tbl-h, .tbl-r { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+  .tbl-h { font: 500 10px var(--mono); letter-spacing: .12em; color: var(--mute); padding-bottom: 6px; }
+  .tbl-r { padding: 9px 0; border-top: 1px solid var(--line); } .tbl-r b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbl-r small { font: 400 10px var(--mono); color: var(--mute); }
+  .vbar { height: 12px; display: flex; gap: 2px; } .vbar i { flex: 1; border-radius: 1px; background: rgba(236, 239, 246, .1); } .vbar i.on { background: #aab2c8; } .vbar i.hot { background: var(--fire); }
+  .st { justify-self: start; font-size: 11px; border-radius: 99px; padding: 3px 9px; } .st.ok { color: var(--ok); background: rgba(62, 224, 122, .12); }
+  .st.wait { color: #030409; background: var(--fire); } .st.bad { color: #ff8cc4; background: rgba(255, 92, 168, .12); }
+  .need { background: var(--deck2); border-radius: 14px; padding: 12px; display: grid; gap: 6px; }
+  .need + .need { background: #0d1020; } .need .mono { display: flex; justify-content: space-between; letter-spacing: .08em; }
+  .need b { font-weight: 500; } .need span { color: var(--dim); font-size: 12px; }
+  .ov-row { display: flex; flex-wrap: wrap; gap: 12px; } .ov-row > .card:first-child { flex: 999 1 520px; } .ov-row > .card:last-child { flex: 1 1 300px; }
 </style>
 </head>
 <body>
@@ -446,34 +522,62 @@
 
 <div id="app">
   <aside class="side" id="side">
-    <div class="brand"><img src="/assets/logo.jpg" alt="">RSAK Admin</div>
-    <button class="nav on" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
-    <button class="nav" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>Live<span class="nav-badge" id="liveBadge" hidden>LIVE</span></button>
-    <button class="nav" data-v="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Content</button>
-    <button class="nav" data-v="drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Drafts<span class="count" id="draftCount" hidden></span></button>
-    <button class="nav" data-v="scripts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video scripts</button>
-    <button class="nav" data-v="thumbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Thumbnails</button>
-    <button class="nav" data-v="issues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Issues<span class="nav-badge" id="issBadge" hidden></span></button>
-    <button class="nav" data-v="timelines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h4a4 4 0 0 1 4 4v1M16 14v1a4 4 0 0 1-4 4H8"/></svg>Game timelines</button>
-    <button class="nav" data-v="revenue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6.5c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 10 2.4 10 7.2 0 2.1-2 3.5-5 3.5-2.5 0-4.4-.8-5.5-2.5"/></svg>Revenue</button>
-    <button class="nav" data-v="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>Website</button>
-    <button class="nav" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Data sources</button>
-    <div class="foot">
+    <div class="rail">
+      <div class="box"><img src="/assets/logo.jpg" alt="RSAK">
+        <button class="nav" data-v="overview" aria-label="Overview" title="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></button>
+        <button class="nav" data-v="live" aria-label="Live" title="Live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></button>
+        <button class="nav" data-v="drafts" aria-label="Drafts" title="Drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
+        <button class="nav" data-v="thumbs" aria-label="Thumbnails" title="Thumbnails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button>
+        <button class="nav" data-v="content" aria-label="Content" title="Content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button></div>
+      <div class="box grow"><span class="vert">RSAK · CONSOLE</span></div>
+    </div>
+    <div class="panel">
+      <div class="ws"><i>R</i><div><b>RSAK Gaming</b><span>Creator workspace</span></div></div>
+      <label class="find"><span class="note">Search</span><input id="navFind" type="search" aria-label="Find a page" autocomplete="off"><kbd>⌘K</kbd></label>
+      <span class="mono sec">Workspace</span>
+      <button class="nav on" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
+      <button class="nav" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>Live<span class="nav-badge" id="liveBadge" hidden>LIVE</span></button>
+      <button class="nav" data-v="drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Drafts<span class="count" id="draftCount" hidden></span></button>
+      <button class="nav" data-v="scripts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video scripts</button>
+      <button class="nav" data-v="thumbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Thumbnails</button>
+      <button class="nav" data-v="timelines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h4a4 4 0 0 1 4 4v1M16 14v1a4 4 0 0 1-4 4H8"/></svg>Game timelines</button>
+      <span class="mono sec">Published</span>
+      <button class="nav" data-v="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Content</button>
+      <button class="nav" data-v="issues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Issues<span class="nav-badge" id="issBadge" hidden></span></button>
+      <span class="mono sec">Money and site</span>
+      <button class="nav" data-v="revenue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6.5c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 10 2.4 10 7.2 0 2.1-2 3.5-5 3.5-2.5 0-4.4-.8-5.5-2.5"/></svg>Revenue</button>
+      <button class="nav" data-v="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>Website</button>
+      <button class="nav" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Data sources</button>
+      <span class="mono sec">Runs today</span>
+      <div class="runs" id="sideRuns"><div><span><span style="color:var(--ok)">●</span> Running</span><b id="srRun">0</b></div><div><span><span style="color:var(--mute)">●</span> Queued</span><b id="srQ">0</b></div><div><span><span style="color:var(--ember)">●</span> Failed today</span><b id="srF">0</b></div></div>
+      <div class="foot">
       <a class="btn btn-ghost" href="https://github.com/RSAK56/rsak-gaming-automation/issues?q=is%3Aopen+label%3Adraft" target="_blank" rel="noopener">Open drafts on GitHub</a>
       <button class="btn btn-ghost" type="button" id="logout">Sign out</button>
+    </div>
     </div>
   </aside>
 
   <div class="wrap">
     <header class="top">
       <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <h1 id="title">Overview</h1>
+      <div class="tt"><span class="mono" id="crumb">RSAK / OVERVIEW</span><h1 id="title">Overview</h1><span class="when" id="today"></span></div>
       <div class="live"><i></i><span id="upd">Live</span></div>
       <button class="btn btn-ghost" type="button" id="refresh" aria-label="Refresh">Refresh</button>
     </header>
 
     <main>
       <section class="view on" id="v-overview">
+        <div class="card"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px"><h2 style="margin:0">Automation runs today</h2>
+          <span class="legend-m"><span><span style="color:var(--bone)">●</span> DONE</span><span><span style="color:var(--mute)">○</span> RUNNING</span><span><span style="color:var(--ember)">●</span> FAILED</span><span><span style="color:var(--fire)">●</span> POSTS AND CLIPS</span></span>
+          <a class="btn btn-ghost btn-sm" style="margin-left:auto" href="https://github.com/RSAK56/rsak-gaming-automation/actions" target="_blank" rel="noopener">Open run log →</a></div>
+          <div class="runs-hero" id="ovRuns"><div class="sk" style="height:200px;flex:1"></div></div>
+          <div class="tip" id="ovTip" hidden></div></div>
+        <div class="ov-row">
+          <div class="card"><div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="margin:0">Latest posts</h2><button class="btn btn-ghost btn-sm" type="button" style="margin-left:auto" data-goto="content">All posts →</button></div>
+            <div class="tbl-h"><span>Post</span><span>Views</span><span>Where</span></div><div id="ovPosts"></div></div>
+          <div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Needs you</h2><span class="chip" id="ovNeedN">0</span><button class="btn btn-ghost btn-sm" type="button" style="margin-left:auto" data-goto="drafts">Open drafts →</button></div>
+            <div class="list" id="ovNeeds"></div></div>
+        </div>
         <div class="grid kpis" id="kpis"></div>
         <h2 class="ov-h">Audience</h2>
         <div class="grid kpis" id="aud"></div>
@@ -481,7 +585,9 @@
         <div class="grid two">
           <div class="card" style="--d:.1s"><h2>Posting activity <span class="sub">last 30 days</span></h2><div id="activity"></div></div>
           <div class="card" style="--d:.15s"><h2>Monetization progress</h2><div id="goals"></div></div>
-          <div class="card" style="--d:.2s"><h2>AI allowance today <span class="sub">free Gemini, resets 13:00 PKT</span></h2><div id="aiUse"></div></div>
+          <div class="card" style="--d:.2s"><h2>AI allowance today <span class="sub">free Gemini, resets 13:00 PKT</span></h2><div id="aiUse"></div>
+            <div class="kit-plan-row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" type="button" id="libAudit">Check new library pictures</button><span class="note">Uses Flash-Lite, only when you press it.</span></div></div>
+          <div class="card" style="--d:.25s"><h2>GitHub Actions minutes <span class="sub">this month, updated nightly</span></h2><div id="ghUse"></div></div>
         </div>
         <div class="grid two">
           <div class="card" style="--d:.2s"><h2>Which formats get the most views</h2><div id="formats"></div><p class="note" id="fmtnote"></p></div>
@@ -727,6 +833,7 @@
     document.querySelectorAll(".nav").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
     $("title").textContent = titles[v]; $("side").classList.remove("open");
+    $("crumb").textContent = "RSAK / " + titles[v].toUpperCase();
     document.title = titles[v] + " · RSAK Admin";
     const url = "/admin/" + SLUG[v] + (o.query ? "?" + o.query : "");
     if (o.history !== false && location.pathname + location.search !== url) history[o.replace ? "replaceState" : "pushState"]({v}, "", url);
@@ -961,6 +1068,9 @@
       ${cur && todo(cur).length ? `<b class="note">Next in the story (${esc(cur.title)})</b>${todo(cur).map(row).join("")}` : `<p class="note">No open story steps: mark progress on the Timelines page.</p>`}
       ${any.map(p => todo(p).length ? `<b class="note">${esc(p.title)}</b>${todo(p).map(row).join("")}` : "").join("")}`;
   }
+  document.addEventListener("click", async e => { if (e.target.id !== "libAudit") return; e.target.disabled = true;
+    try { const r = await fetch("/api/admin?action=library-audit", {method: "POST", credentials: "same-origin"}); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Didn't start");
+      toast("Checking new library pictures (a few minutes)."); } catch (err) { toast(err.message); } e.target.disabled = false; });
   document.addEventListener("change", e => { if (e.target.id === "lvGame") { store("rsakLvGame", e.target.value); $("lvObj").innerHTML = ""; lvGuide(); } });
   document.addEventListener("click", async e => { if (e.target.id !== "lvYtSave") return;
     const v = $("lvYtCode").value.trim(); if (!/code=/.test(v)) { toast("Paste the whole address: it has code= in it."); return; }
@@ -1625,8 +1735,72 @@
     const q = String(x.show || x.title).replace(/^your gameplay:\s*/i, "").replace(/\b(clips|footage)\b/gi, "").trim();
     return {url: "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " official trailer"), label: "search on YouTube"};
   }
+
+  // ---------- 26 Dec: console Overview (runs today, latest posts, needs you), page finder ----------
+  const POSTERS = /draft|approve|publish|shorts|reel|clip|twitch/i;
+  async function loadRuns() {
+    try {
+      const r = await fetch("/api/admin?action=runs-today", {credentials: "same-origin"}); const j = await r.json(); if (!r.ok) return;
+      const t0 = Date.parse(j.start), now = Date.now(), slot = 30 * 60e3, nowI = Math.min(47, Math.floor((now - t0) / slot));
+      const cols = Array.from({length: 48}, () => []);
+      let done = 0, failed = 0, running = 0, queued = 0, mins = 0, peak = [0, 0];
+      const per = {};
+      j.runs.forEach(x => {
+        const at = Date.parse(x.a), i = Math.max(0, Math.min(47, Math.floor((at - t0) / slot)));
+        const m = x.c === "skipped" ? 0 : Math.max(1, Math.ceil((Date.parse(x.b) - at) / 60e3));
+        if (x.c !== "skipped") { mins += m; per[x.n] = (per[x.n] || 0) + m; }
+        if (x.s === "queued" || x.s === "waiting" || x.s === "pending") { queued++; return; }
+        const k = x.s !== "completed" ? "s" : (x.c === "failure" || x.c === "timed_out") ? "f" : POSTERS.test(x.n) ? "a" : "";
+        if (x.s !== "completed") running++; else if (k === "f") failed++; else if (x.c !== "skipped" && x.c !== "cancelled") done++;
+        if (x.c !== "skipped") cols[i].push(k);
+      });
+      cols.forEach((c, i) => { if (c.length > peak[0]) peak = [c.length, i]; });
+      const hh = i => String(Math.floor(i / 2)).padStart(2, "0") + ":" + (i % 2 ? "30" : "00");
+      const total = done + failed, rate = total ? (done / total * 100).toFixed(1) + "%" : "–";
+      const scale = Math.max(1, Math.ceil(peak[0] / 21));
+      $("ovRuns").innerHTML = `<div class="big"><div class="num">${n(total + running)}</div>
+          <span class="note">runs since midnight (Pakistan time), ${running} running now${queued ? `, ${queued} waiting` : ""}</span>
+          <div class="kv"><span class="note">Success rate</span><span>${rate}</span></div>
+          <div class="kv"><span class="note">Actions minutes</span><span>${mins} min</span></div>
+          <div class="kv"><span class="note">Busiest half hour</span><span>${peak[0] ? hh(peak[1]) : "–"}</span></div></div>
+        <div class="dots"><div class="plot" role="img" aria-label="Runs per half hour today">${cols.map((c, i) => `<div class="col">${(i > nowI ? [] : c.filter((_, k) => k % scale === 0)).map(k => `<i class="${k}"></i>`).join("")}${i > nowI ? '<i class="s"></i>' : ""}</div>`).join("")}
+          <div class="now" style="left:${(nowI + .5) / 48 * 100}%"><span>NOW ${new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi"})}</span></div></div>
+          <div class="ax"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div></div>`;
+      $("srRun").textContent = running; $("srQ").textContent = queued; $("srF").textContent = failed;
+      const top = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
+      if (top && mins) { $("ovTip").hidden = false;
+        $("ovTip").innerHTML = `<i aria-hidden="true">✦</i><span style="flex:1 1 300px">${esc(top[0])} used ${top[1]} of today's ${mins} Actions minutes${failed ? `, and ${failed} run${failed > 1 ? "s" : ""} failed today` : ""}.</span>
+          <button class="btn btn-sm" style="background:var(--bone);color:#030409" type="button" data-goto="overview" data-scroll="ghUse">See usage</button>`; }
+    } catch {}
+  }
+  function drawConsole(d) {
+    $("today").textContent = new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Karachi"}) + " · " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi"}) + " PKT";
+    const P = (d.posts || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.issue - a.issue).slice(0, 6);
+    const max = Math.max(1, ...P.map(p => p.views || 0));
+    $("ovPosts").innerHTML = P.map(p => { const on = Math.max(1, Math.round((p.views || 0) / max * 14));
+      return `<div class="tbl-r"><div><b>${esc(p.title)}</b><small>${esc(p.format || "")} · ${esc(p.date || "")}</small></div>
+        <div style="display:grid;gap:4px"><span class="vbar">${Array.from({length: 14}, (_, k) => `<i class="${k < on ? (p.views === max ? "hot" : "on") : ""}"></i>`).join("")}</span><small class="note">${n(p.views || 0)} views</small></div>
+        <span class="st ok">${(p.platforms || []).filter(x => x !== "story").length} platforms</span></div>`; }).join("") || `<p class="note">No posts yet.</p>`;
+    const need = [];
+    const pend = (d.pipeline || {}).pending || 0;
+    if (pend) need.push(["Drafts", "now", `${pend} draft${pend > 1 ? "s" : ""} waiting for approval`, "Approve or reject them", "drafts"]);
+    (d.drafts || []).filter(x => (x.labels.includes("alert") || x.labels.includes("bug")) && Date.now() - Date.parse(x.created) < 7 * 864e5).slice(0, 2).forEach(x => need.push(["Issue #" + x.issue, x.created, x.title, "Something needs a look", "issues"]));
+    const sc = (d.scripts || [])[0]; if (sc && !sc.youtube) need.push(["Script #" + sc.issue, sc.date || "", sc.title || "Today's video script", "Not recorded yet", "scripts"]);
+    need.push(["Live", "tonight", "Make tonight's go-live kit", "Tick tonight's objectives on the Live page", "live"]);
+    $("ovNeedN").textContent = need.length;
+    $("ovNeeds").innerHTML = need.slice(0, 4).map(([k, w, t, sub, v]) => `<button type="button" class="need" data-goto="${v}" style="text-align:left;border:0;color:inherit;font:inherit;cursor:pointer"><span class="mono"><span>○ ${esc(k)}</span><span>${esc(w)}</span></span><b>${esc(t)}</b><span>${esc(sub)}</span></button>`).join("");
+    loadRuns();
+  }
+  document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (!g) return;
+    go(g.dataset.goto); onEnter(g.dataset.goto); if (g.dataset.scroll) setTimeout(() => { const el = $(g.dataset.scroll); el && el.scrollIntoView({behavior: "smooth", block: "center"}); }, 60); });
+  $("navFind").addEventListener("input", e => { const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".side .panel .nav").forEach(b => b.hidden = !!q && !b.textContent.toLowerCase().includes(q)); });
+  $("navFind").addEventListener("keydown", e => { if (e.key !== "Enter") return; const b = [...document.querySelectorAll(".side .panel .nav")].find(x => !x.hidden);
+    if (b) { b.click(); e.target.value = ""; e.target.dispatchEvent(new Event("input")); } });
+  document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("side").classList.add("open"); $("navFind").focus(); } });
   function render() {
     const d = D, yt = d.youtube || {}, fol = (d.meta && d.meta.followers) || {}, H = d.history || [];
+    try { drawConsole(d); } catch (e) { console.warn(e); }
     const views = d.posts.reduce((a, p) => a + (p.views || 0), 0);
     const ago = k => { if (H.length < 2) return null; const h = H.length > 7 ? H[H.length - 8] : H[0]; const now = H[H.length - 1]; return h && now && h[k] != null && now[k] != null ? now[k] - h[k] : null; };
     const delta = v => v == null ? "" : `<span class="delta ${v > 0 ? "up" : ""}">${v > 0 ? "▲ " : ""}${n(v)} this week</span>`;
@@ -1662,6 +1836,11 @@
         models.map(([m, c]) => `<div class="ai-row"><b>${esc(m.replace("gemini-", "Gemini "))}</b>${bar((U.models || {})[m] || 0, c)}<span class="note">${(U.models || {})[m] || 0} / ${c}</span></div>`).join("") +
         `<details><summary class="note">By job</summary>${Object.entries(C.jobs || {}).filter(([j]) => (U.jobs || {})[j]).map(([j, v]) => `<div class="ai-row"><span>${esc(NAMES[j] || j)}</span>${bar(U.jobs[j], v.cap)}<span class="note">${U.jobs[j]} / ${v.cap}</span></div>`).join("") || `<p class="note">Nothing yet today.</p>`}</details>`;
     }
+    { const A = d.actions;
+      $("ghUse").innerHTML = !A ? `<p class="note">Numbers arrive after tonight's update (00:03).</p>` :
+        `<div class="ai-row"><b>This month</b><span class="ai-bar"><i style="width:${Math.min(100, Math.round(A.month / A.limit * 100))}%;background:${A.projected > A.limit ? "var(--fire,#f0743a)" : "var(--cyan)"}"></i></span><span class="note">${A.month} / ${A.limit} min</span></div>
+         <p class="note">Last 24 h: ${A.day} min · last 7 days: ${A.week} min · on pace for <b>${A.projected}</b> min this month${A.projected > A.limit ? " (over the free limit)" : ""}.</p>
+         <details open><summary class="note">Biggest users, last 7 days</summary>${A.workflows.slice(0, 10).map(([n, v]) => `<div class="ai-row"><span>${esc(n)}</span><span class="ai-bar"><i style="width:${Math.min(100, Math.round(v.week / Math.max(1, A.workflows[0][1].week) * 100))}%;background:var(--cyan)"></i></span><span class="note">${v.week} min · ${v.runs} runs</span></div>`).join("")}</details>`; }
     $("goals").innerHTML = goals + `<p class="note">Instagram monetization unlocks with more followers ("established presence").</p>`;
     $("ypp").innerHTML = goals + `<p class="note">From 1 Feb 2027 the ads tier needs 8,000 watch hours or 20M Shorts views.</p>`;
 
